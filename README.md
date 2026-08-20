@@ -1,10 +1,14 @@
 ---
-title: English Mandarin Translator Tts
-emoji: 🌍
-colorFrom: purple
+title: "English → Mandarin Translator + TTS"
+emoji: 🚀
+colorFrom: red
 colorTo: gray
 sdk: static
 pinned: false
+tags:
+  - huggingchat
 ---
 
-Check out the configuration reference at https://huggingface.co/docs/hub/spaces-config-reference
+# English → Mandarin Translator + TTS
+
+Built with [HuggingChat](https://huggingface.co/chat).
