@@ -336,10 +336,6 @@ async function transcribe(pipe, audioData) {
 
 async function runScoring() {
   const target = $("target-text").value.trim();
-  if (!target) {
-    setScoreStatus("請先翻譯或輸入目標中文句子。");
-    return;
-  }
   if (!audioState) {
     setScoreStatus("請先上傳音檔或使用麥克風錄音。");
     return;
@@ -367,13 +363,18 @@ async function runScoring() {
       throw new Error("沒有辨識到中文語音，請確認音檔內容或重新錄音。");
     }
 
-    const result = window.SpeechScoring.scorePronunciation(
-      target,
-      asr.text,
-      decoded.duration,
-      asr.chunks
-    );
-    $("report").innerHTML = window.SpeechScoring.buildReportHTML(result);
+    if (target) {
+      const result = window.SpeechScoring.scorePronunciation(
+        target,
+        asr.text,
+        decoded.duration,
+        asr.chunks
+      );
+      $("report").innerHTML = window.SpeechScoring.buildReportHTML(result);
+    } else {
+      const analysis = window.SpeechScoring.analyzeSpeech(asr.text, decoded.duration, asr.chunks);
+      $("report").innerHTML = window.SpeechScoring.buildIndependentReportHTML(analysis);
+    }
     setScoreStatus("");
   } catch (e) {
     const msg = e && e.message ? e.message : String(e);

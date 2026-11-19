@@ -189,6 +189,56 @@
     return "E";
   }
 
+  function speechStats(heard, duration, chunks) {
+    var pstats = pauseStats(chunks);
+    var speechSpan = null;
+    if (pstats.spans.length) {
+      var start = pstats.spans[0][0];
+      var end = pstats.spans[0][1];
+      pstats.spans.forEach(function (s) {
+        if (s[0] < start) start = s[0];
+        if (s[1] > end) end = s[1];
+      });
+      speechSpan = end - start;
+    } else if (duration) {
+      speechSpan = duration;
+    }
+
+    var rate = heard.length && speechSpan > 0.3 ? heard.length / speechSpan : null;
+    var rs = rateScore(rate);
+    var fluency = null;
+    if (rs != null) {
+      var pauseScore = Math.max(35, 100 - 16 * pstats.count);
+      fluency = 0.72 * rs + 0.28 * pauseScore;
+    }
+    return {
+      pauses: pstats.count,
+      pauseList: pstats.list,
+      speechSpan: speechSpan,
+      rate: rate,
+      rateScore: rs,
+      fluency: fluency
+    };
+  }
+
+  function analyzeSpeech(asrText, duration, chunks) {
+    var heard = syllables(asrText);
+    var st = speechStats(heard, duration, chunks);
+    var fluency = st.fluency == null ? null : Math.round(st.fluency * 10) / 10;
+    return {
+      asr: toTraditional(String(asrText || "").trim()),
+      syllableCount: heard.length,
+      rate: st.rate == null ? null : Math.round(st.rate * 100) / 100,
+      rateScore: st.rateScore == null ? null : Math.round(st.rateScore * 10) / 10,
+      pauses: st.pauses,
+      pauseList: st.pauseList,
+      duration: duration ? Math.round(duration * 10) / 10 : null,
+      speechSpan: st.speechSpan ? Math.round(st.speechSpan * 10) / 10 : null,
+      fluency: fluency,
+      grade: grade(fluency == null ? 0 : fluency)
+    };
+  }
+
   function scorePronunciation(targetText, asrText, duration, chunks) {
     var clean = normalize(targetText);
     var target = syllables(clean);
@@ -237,27 +287,9 @@
     var content = (100 * matches) / n;
     var tone = (100 * toneMatches) / n;
 
-    var pstats = pauseStats(chunks);
-    var speechSpan = null;
-    if (pstats.spans.length) {
-      var start = pstats.spans[0][0];
-      var end = pstats.spans[0][1];
-      pstats.spans.forEach(function (s) {
-        if (s[0] < start) start = s[0];
-        if (s[1] > end) end = s[1];
-      });
-      speechSpan = end - start;
-    } else if (duration) {
-      speechSpan = duration;
-    }
-
-    var rate = heard.length && speechSpan > 0.3 ? heard.length / speechSpan : null;
-    var rs = rateScore(rate);
-    var fluency = null;
-    if (rs != null) {
-      var pauseScore = Math.max(35, 100 - 16 * pstats.count);
-      fluency = 0.72 * rs + 0.28 * pauseScore;
-    }
+    var st = speechStats(heard, duration, chunks);
+    var fluency = st.fluency;
+    var rate = st.rate;
 
     var overall = fluency == null
       ? 0.68 * content + 0.32 * tone
@@ -278,9 +310,9 @@
       overall: overall,
       grade: grade(overall),
       rate: rate == null ? null : Math.round(rate * 100) / 100,
-      pauses: pstats.count,
+      pauses: st.pauses,
       duration: duration ? Math.round(duration * 10) / 10 : null,
-      speechSpan: speechSpan ? Math.round(speechSpan * 10) / 10 : null
+      speechSpan: st.speechSpan ? Math.round(st.speechSpan * 10) / 10 : null
     };
   }
 
@@ -303,6 +335,35 @@
     }
     if (hint) html += '<div class="ps-hint">' + esc(hint) + "</div>";
     return html;
+  }
+
+  function reportStyles(color) {
+    return '' +
+      '<style>' +
+      '.ps-card{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;color:#1f2937;background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:18px 20px;text-align:left}' +
+      '.ps-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}' +
+      '.ps-score{width:92px;height:92px;border-radius:50%;background:' + color + ';color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,.18);flex:none}' +
+      '.ps-score b{font-size:2rem;line-height:1}' +
+      '.ps-score span{font-size:.75rem;opacity:.9;margin-top:4px}' +
+      '.ps-title{font-size:1.05rem;font-weight:700;color:#7f1d1d}' +
+      '.ps-sub{font-size:.82rem;color:#92400e;margin-top:4px}' +
+      '.ps-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}' +
+      '.ps-chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid;border-radius:12px;padding:7px 10px;font-size:1.25rem;font-weight:600}' +
+      '.ps-chip small{font-size:.72rem;font-weight:500;opacity:.85}' +
+      '.ps-chip i{font-style:normal;font-size:.8rem;opacity:.8}' +
+      '.ps-row{display:flex;align-items:center;gap:10px;margin-top:10px}' +
+      '.ps-lab{width:52px;font-size:.82rem;color:#7f1d1d;font-weight:600;flex:none}' +
+      '.ps-track{flex:1;height:10px;background:#fde68a;border-radius:999px;overflow:hidden}' +
+      '.ps-fill{height:100%;border-radius:999px;transition:width .35s ease}' +
+      '.ps-val{width:34px;text-align:right;font-size:.82rem;font-weight:700;color:#374151;flex:none}' +
+      '.ps-hint{font-size:.72rem;color:#9a3412;margin:2px 0 0 62px}' +
+      '.ps-notes{margin:14px 0 0;padding-left:18px;font-size:.86rem;color:#374151;line-height:1.7}' +
+      '.ps-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:.78rem;color:#92400e}' +
+      '.ps-meta b{color:#7f1d1d}' +
+      '.ps-asr{margin-top:12px;background:#fff;border:1px dashed #fbbf24;border-radius:10px;padding:10px 12px;font-size:.84rem;color:#374151}' +
+      '.ps-asr span{color:#9a3412}' +
+      '.ps-transcript{margin:14px 0 0;background:#fff;border:2px solid #fbbf24;border-radius:12px;padding:14px 16px;font-size:1.25rem;line-height:1.6;color:#7f1d1d;font-weight:600;word-break:break-all}' +
+      '</style>';
   }
 
   function buildReportHTML(r) {
@@ -346,31 +407,7 @@
     var durationTxt = r.duration ? r.duration.toFixed(1) + " \u79d2" : "--";
     var spanTxt = r.speechSpan ? r.speechSpan.toFixed(1) + " \u79d2" : "--";
 
-    return '' +
-      '<style>' +
-      '.ps-card{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;color:#1f2937;background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:18px 20px;text-align:left}' +
-      '.ps-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}' +
-      '.ps-score{width:92px;height:92px;border-radius:50%;background:' + color + ';color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,.18);flex:none}' +
-      '.ps-score b{font-size:2rem;line-height:1}' +
-      '.ps-score span{font-size:.75rem;opacity:.9;margin-top:4px}' +
-      '.ps-title{font-size:1.05rem;font-weight:700;color:#7f1d1d}' +
-      '.ps-sub{font-size:.82rem;color:#92400e;margin-top:4px}' +
-      '.ps-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}' +
-      '.ps-chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid;border-radius:12px;padding:7px 10px;font-size:1.25rem;font-weight:600}' +
-      '.ps-chip small{font-size:.72rem;font-weight:500;opacity:.85}' +
-      '.ps-chip i{font-style:normal;font-size:.8rem;opacity:.8}' +
-      '.ps-row{display:flex;align-items:center;gap:10px;margin-top:10px}' +
-      '.ps-lab{width:52px;font-size:.82rem;color:#7f1d1d;font-weight:600;flex:none}' +
-      '.ps-track{flex:1;height:10px;background:#fde68a;border-radius:999px;overflow:hidden}' +
-      '.ps-fill{height:100%;border-radius:999px;transition:width .35s ease}' +
-      '.ps-val{width:34px;text-align:right;font-size:.82rem;font-weight:700;color:#374151;flex:none}' +
-      '.ps-hint{font-size:.72rem;color:#9a3412;margin:2px 0 0 62px}' +
-      '.ps-notes{margin:14px 0 0;padding-left:18px;font-size:.86rem;color:#374151;line-height:1.7}' +
-      '.ps-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:.78rem;color:#92400e}' +
-      '.ps-meta b{color:#7f1d1d}' +
-      '.ps-asr{margin-top:12px;background:#fff;border:1px dashed #fbbf24;border-radius:10px;padding:10px 12px;font-size:.84rem;color:#374151}' +
-      '.ps-asr span{color:#9a3412}' +
-      '</style>' +
+    return reportStyles(color) +
       '<div class="ps-card">' +
       '<div class="ps-top"><div class="ps-score"><b>' + Math.round(r.overall) + '</b><span>' + esc(r.grade) + ' \u7d1a</span></div>' +
       '<div><div class="ps-title">\u8a9e\u97f3\u8a55\u5206\u7d50\u679c</div>' +
@@ -390,11 +427,66 @@
       "</div>";
   }
 
+  function buildIndependentReportHTML(r) {
+    var hasScore = r.fluency != null;
+    var color = hasScore ? scoreColor(r.fluency) : "#9ca3af";
+    var rateTxt = r.rate ? r.rate.toFixed(2) + " \u5b57/\u79d2" : "--";
+    if (r.rate) {
+      if (r.rate < RATE_MIN) rateTxt += "\uff08\u504f\u6162\uff09";
+      else if (r.rate > RATE_MAX) rateTxt += "\uff08\u504f\u5feb\uff09";
+      else rateTxt += "\uff08\u9069\u4e2d\uff09";
+    }
+    var longest = 0;
+    (r.pauseList || []).forEach(function (p) {
+      if (p[1] > longest) longest = p[1];
+    });
+
+    var notes = [];
+    if (r.rate == null) {
+      notes.push("<li>\u8a9e\u97f3\u592a\u77ed\uff0c\u7121\u6cd5\u4f30\u7b97\u8a9e\u901f\u3002</li>");
+    } else if (r.rate < RATE_MIN) {
+      notes.push("<li>\u8a9e\u901f\u504f\u6162\uff0c\u53ef\u4ee5\u5617\u8a66\u66f4\u81ea\u7136\u5730\u9023\u8cab\u6717\u8b80\u3002</li>");
+    } else if (r.rate > RATE_MAX) {
+      notes.push("<li>\u8a9e\u901f\u504f\u5feb\uff0c\u653e\u6162\u4e00\u9ede\u6703\u66f4\u6e05\u695a\u3002</li>");
+    } else {
+      notes.push("<li>\u8a9e\u901f\u9069\u4e2d\uff0c\u7bc0\u594f\u5f88\u81ea\u7136\u3002</li>");
+    }
+    if (r.pauses) {
+      notes.push("<li>\u6709 " + r.pauses + " \u6b21\u8f03\u9577\u505c\u9813\uff0c\u6700\u9577 " + longest.toFixed(2) + " \u79d2\u3002</li>");
+    } else {
+      notes.push("<li>\u6c92\u6709\u660e\u986f\u7684\u9577\u505c\u9813\u3002</li>");
+    }
+    notes.push("<li>\u672a\u8a2d\u5b9a\u76ee\u6a19\u53e5\uff1a\u53ea\u63d0\u4f9b\u8f49\u9304\u8207\u6d41\u66a2\u5ea6\uff1b\u586b\u5165\u76ee\u6a19\u53e5\u5f8c\u53ef\u8a55\u5167\u5bb9\u8207\u8072\u8abf\u3002</li>");
+
+    var durationTxt = r.duration ? r.duration.toFixed(1) + " \u79d2" : "--";
+    var spanTxt = r.speechSpan ? r.speechSpan.toFixed(1) + " \u79d2" : "--";
+
+    return reportStyles(color) +
+      '<div class="ps-card">' +
+      '<div class="ps-top"><div class="ps-score"><b>' +
+      (hasScore ? Math.round(r.fluency) : "--") + "</b><span>" +
+      (hasScore ? "\u6d41\u66a2 " + esc(r.grade) : "\u6d41\u66a2") + "</span></div>" +
+      '<div><div class="ps-title">\u72ec\u7acb\u8a9e\u97f3\u5206\u6790</div>' +
+      '<div class="ps-sub">\u672a\u8a2d\u5b9a\u76ee\u6a19\u53e5 \u00b7 \u50c5\u8a55\u4f30\u6d41\u66a2\u5ea6</div></div></div>' +
+      '<div class="ps-transcript">' + esc(r.asr || "\uff08\u6c92\u6709\u8fa8\u8b58\u5230\u8a9e\u97f3\uff09") + "</div>" +
+      bar("\u6d41\u66a2", r.fluency, "\u8a9e\u901f " + rateTxt + (r.pauses ? " \u00b7 \u505c\u9813 " + r.pauses + " \u6b21" : "")) +
+      bar("\u8a9e\u901f", r.rateScore, "") +
+      '<ul class="ps-notes">' + notes.join("") + "</ul>" +
+      '<div class="ps-meta">' +
+      "<span>\u97f3\u6a94\u9577\u5ea6 <b>" + durationTxt + "</b></span>" +
+      "<span>\u6709\u6548\u8a9e\u97f3 <b>" + spanTxt + "</b></span>" +
+      "<span>\u97f3\u7bc0\u6578 <b>" + r.syllableCount + "</b></span>" +
+      "<span>\u505c\u9813 <b>" + r.pauses + " \u6b21</b></span>" +
+      "</div></div>";
+  }
+
   var api = {
     normalize: normalize,
     syllables: syllables,
     scorePronunciation: scorePronunciation,
-    buildReportHTML: buildReportHTML
+    analyzeSpeech: analyzeSpeech,
+    buildReportHTML: buildReportHTML,
+    buildIndependentReportHTML: buildIndependentReportHTML
   };
 
   global.SpeechScoring = api;

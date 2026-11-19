@@ -234,10 +234,10 @@
 
   <section class="score-section">
     <h2>🎙️ 語音評分 Speech Scoring</h2>
-    <p class="hint">朗讀上面的中文句子，上傳音檔或用麥克風錄音，取得內容、聲調與流暢度分數。</p>
+    <p class="hint">上傳音檔或用麥克風錄音：有目標句時評內容、聲調與流暢度；目標句留空則只做獨立分析（轉錄＋流暢度）。</p>
 
-    <label class="field-label" for="target-text">目標句子 Target sentence（可修改）</label>
-    <textarea id="target-text" rows="2" placeholder="翻譯後會自動填入，也可以直接貼上中文句子"></textarea>
+    <label class="field-label" for="target-text">目標句子 Target sentence（可留空）</label>
+    <textarea id="target-text" rows="2" placeholder="翻譯後會自動填入；也可直接貼上中文句子。留空則只做獨立語音分析。"></textarea>
 
     <div class="audio-controls">
       <label class="file-btn" for="audio-file">📁 上傳音檔 Upload</label>
@@ -256,13 +256,14 @@
     <audio id="audio-player" controls hidden></audio>
     <div id="file-name"></div>
 
-    <button class="go" id="score-btn">開始評分 Score my speech</button>
+    <button class="go" id="score-btn">開始評分 Score / Analyze</button>
     <div id="score-status"></div>
     <div id="report"></div>
 
     <p class="disclaimer">
       模型在你的瀏覽器內執行（第一次需下載 Whisper 模型，之後會快取），音檔不會上傳到伺服器。
       分數依 Whisper 辨識結果與拼音／聲調比對、語速與停頓計算，屬練習回饋，非音素級（GOP）鑑定。
+      目標句留空時只提供正體轉錄、語速、停頓與流暢度，不評內容與聲調。
     </p>
   </section>
 </div>
