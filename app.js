@@ -12,6 +12,8 @@ const MODEL_LABELS = {
 let zhVoices = [];
 let busy = false;
 let audioState = null;
+let needsRetry = false;
+const SCORE_BTN_LABEL = "開始評分 Score / Analyze";
 let recorder = null;
 let recChunks = [];
 let recStream = null;
@@ -218,6 +220,11 @@ function setAudio(file) {
   const mb = (file.size / 1024 / 1024).toFixed(1);
   $("file-name").textContent = file.name + " · " + mb + " MB";
   $("report").innerHTML = "";
+
+  needsRetry = false;
+  const btn = $("score-btn");
+  btn.disabled = false;
+  btn.textContent = SCORE_BTN_LABEL;
 }
 
 async function toggleRecord() {
@@ -340,11 +347,14 @@ async function runScoring() {
     setScoreStatus("請先上傳音檔或使用麥克風錄音。");
     return;
   }
+  if (needsRetry) {
+    setScoreStatus("未達 80 分，請重新錄音或上傳新的音檔。");
+    return;
+  }
   if (busy) return;
 
   busy = true;
   $("score-btn").disabled = true;
-  const original = $("score-btn").textContent;
   $("score-btn").textContent = "辨識與評分中…";
   $("report").innerHTML = "";
 
@@ -363,6 +373,7 @@ async function runScoring() {
       throw new Error("沒有辨識到中文語音，請確認音檔內容或重新錄音。");
     }
 
+    let passed;
     if (target) {
       const result = window.SpeechScoring.scorePronunciation(
         target,
@@ -371,9 +382,16 @@ async function runScoring() {
         asr.chunks
       );
       $("report").innerHTML = window.SpeechScoring.buildReportHTML(result);
+      passed = result.overall >= 80;
     } else {
       const analysis = window.SpeechScoring.analyzeSpeech(asr.text, decoded.duration, asr.chunks);
       $("report").innerHTML = window.SpeechScoring.buildIndependentReportHTML(analysis);
+      passed = analysis.fluency != null && analysis.fluency >= 80;
+    }
+
+    if (!passed) {
+      needsRetry = true;
+      $("score-btn").textContent = "未達 80 分，請重新錄音或上傳新音檔";
     }
     setScoreStatus("");
   } catch (e) {
@@ -387,8 +405,10 @@ async function runScoring() {
     setScoreStatus("");
   } finally {
     busy = false;
-    $("score-btn").disabled = false;
-    $("score-btn").textContent = original;
+    if (!needsRetry) {
+      $("score-btn").disabled = false;
+      $("score-btn").textContent = SCORE_BTN_LABEL;
+    }
   }
 }
 
@@ -458,7 +478,10 @@ function init() {
 
   $("audio-file").addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];
-    if (file) setAudio(file);
+    if (file) {
+      setAudio(file);
+      e.target.value = "";
+    }
   });
   $("record-btn").addEventListener("click", toggleRecord);
   $("score-btn").addEventListener("click", runScoring);

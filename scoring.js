@@ -363,6 +363,8 @@
       '.ps-asr{margin-top:12px;background:#fff;border:1px dashed #fbbf24;border-radius:10px;padding:10px 12px;font-size:.84rem;color:#374151}' +
       '.ps-asr span{color:#9a3412}' +
       '.ps-transcript{margin:14px 0 0;background:#fff;border:2px solid #fbbf24;border-radius:12px;padding:14px 16px;font-size:1.25rem;line-height:1.6;color:#7f1d1d;font-weight:600;word-break:break-all}' +
+      '.ps-retry{margin:14px 0 0;background:#fef2f2;border:2px solid #fca5a5;color:#991b1b;border-radius:12px;padding:12px 14px;font-size:.95rem;font-weight:700;text-align:center;line-height:1.5}' +
+      '.ps-pass{margin:14px 0 0;background:#f0fdf4;border:2px solid #86efac;color:#166534;border-radius:12px;padding:10px 14px;font-size:.9rem;font-weight:700;text-align:center}' +
       '</style>';
   }
 
@@ -412,6 +414,9 @@
       '<div class="ps-top"><div class="ps-score"><b>' + Math.round(r.overall) + '</b><span>' + esc(r.grade) + ' \u7d1a</span></div>' +
       '<div><div class="ps-title">\u8a9e\u97f3\u8a55\u5206\u7d50\u679c</div>' +
       '<div class="ps-sub">\u76ee\u6a19\uff1a' + esc(r.target) + "</div></div></div>" +
+      (r.overall >= 80
+        ? '<div class="ps-pass">\u2705 \u901a\u904e\uff0880 \u5206\u4ee5\u4e0a\uff09</div>'
+        : '<div class="ps-retry">\u274c \u672a\u9054 80 \u5206\uff0c\u8acb\u518d\u5ff5\u4e00\u6b21\uff01\u8acb\u91cd\u65b0\u9304\u97f3\u6216\u4e0a\u50b3\u65b0\u7684\u97f3\u6a94\u3002</div>') +
       '<div class="ps-chips">' + chips + "</div>" +
       bar("\u5167\u5bb9", r.content, "\u7da0\uff1d\u6b63\u78ba \u00b7 \u9ec3\uff1d\u8072\u8abf\u4e0d\u540c \u00b7 \u7d05\uff1d\u8b80\u97f3\u4e0d\u540c \u00b7 \u7070\uff1d\u6f0f\u8b80") +
       bar("\u8072\u8abf", r.tone, "") +
@@ -468,6 +473,9 @@
       (hasScore ? "\u6d41\u66a2 " + esc(r.grade) : "\u6d41\u66a2") + "</span></div>" +
       '<div><div class="ps-title">\u7368\u7acb\u8a9e\u97f3\u5206\u6790</div>' +
       '<div class="ps-sub">\u672a\u8a2d\u5b9a\u76ee\u6a19\u53e5 \u00b7 \u50c5\u8a55\u4f30\u6d41\u66a2\u5ea6</div></div></div>' +
+      (r.fluency != null && r.fluency >= 80
+        ? '<div class="ps-pass">\u2705 \u901a\u904e\uff0880 \u5206\u4ee5\u4e0a\uff09</div>'
+        : '<div class="ps-retry">\u274c \u672a\u9054 80 \u5206\uff0c\u8acb\u518d\u5ff5\u4e00\u6b21\uff01\u8acb\u91cd\u65b0\u9304\u97f3\u6216\u4e0a\u50b3\u65b0\u7684\u97f3\u6a94\u3002</div>') +
       '<div class="ps-transcript">' + esc(r.asr || "\uff08\u6c92\u6709\u8fa8\u8b58\u5230\u8a9e\u97f3\uff09") + "</div>" +
       bar("\u6d41\u66a2", r.fluency, "\u8a9e\u901f " + rateTxt + (r.pauses ? " \u00b7 \u505c\u9813 " + r.pauses + " \u6b21" : "")) +
       bar("\u8a9e\u901f", r.rateScore, "") +
