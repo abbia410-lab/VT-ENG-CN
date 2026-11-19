@@ -48,11 +48,12 @@ function decodeEntities(text) {
   return el.value;
 }
 
-async function translateMyMemory(text) {
+async function translateMyMemory(text, src) {
   const res = await fetch(
     "https://api.mymemory.translated.net/get?q=" +
       encodeURIComponent(text) +
-      "&langpair=en|zh-CN"
+      "&langpair=" +
+      encodeURIComponent(src + "|zh-CN")
   );
   if (!res.ok) throw new Error("MyMemory HTTP " + res.status);
   const data = await res.json();
@@ -64,9 +65,11 @@ async function translateMyMemory(text) {
   return decodeEntities(out);
 }
 
-async function translateGoogle(text) {
+async function translateGoogle(text, src) {
   const res = await fetch(
-    "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=" +
+    "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" +
+      encodeURIComponent(src) +
+      "&tl=zh-CN&dt=t&q=" +
       encodeURIComponent(text)
   );
   if (!res.ok) throw new Error("Google HTTP " + res.status);
@@ -102,13 +105,21 @@ function toPinyin(hanzi) {
   return "";
 }
 
+const VI_CHAR_RE = /[\u0103\u00e2\u0111\u00ea\u00f4\u01a1\u01b0\u0102\u00c2\u0110\u00ca\u00d4\u01a0\u01af\u00e1\u00e0\u1ea3\u00e3\u1ea1\u1ea5\u1ea7\u1ea9\u1eab\u1ead\u1eaf\u1eb1\u1eb3\u1eb5\u1eb7\u00e9\u00e8\u1ebb\u1ebd\u1eb9\u1ebf\u1ec1\u1ec3\u1ec5\u1ec7\u00ed\u00ec\u1ec9\u0129\u1ecb\u00f3\u00f2\u1ecf\u00f5\u1ecd\u1ed1\u1ed3\u1ed5\u1ed7\u1ed9\u1edb\u1edd\u1edf\u1ee1\u1ee3\u00fa\u00f9\u1ee7\u0169\u1ee5\u1ee9\u1eeb\u1eed\u1eef\u1ef1\u00fd\u1ef3\u1ef7\u1ef9\u1ef5]/;
+
+function detectSource(text) {
+  return VI_CHAR_RE.test(text) ? "vi" : "en";
+}
+
 async function translate() {
   if (busy) return;
   const text = $("input").value.trim();
   if (!text) {
-    setStatus("Type an English word or phrase first 🙂");
+    setStatus("Type a sentence first 🙂");
     return;
   }
+  let src = $("source-lang").value;
+  if (src === "auto") src = detectSource(text);
   busy = true;
   $("go").disabled = true;
   setStatus("Translating…");
@@ -116,9 +127,9 @@ async function translate() {
   try {
     let zh;
     try {
-      zh = await translateMyMemory(text);
+      zh = await translateMyMemory(text, src);
     } catch (e) {
-      zh = await translateGoogle(text);
+      zh = await translateGoogle(text, src);
     }
     // Show Traditional Chinese, but derive pinyin from the original text so
     // pinyin-pro does not pick traditional-only readings (e.g. 車 → jū).
@@ -383,13 +394,45 @@ async function runScoring() {
 /* ------------------------------------------------------------------ */
 /* Wiring                                                              */
 /* ------------------------------------------------------------------ */
-const EXAMPLES = [
-  "Hello, how are you?",
-  "Thank you very much!",
-  "Where is the bathroom?",
-  "I would like a cup of coffee.",
-  "See you tomorrow!"
-];
+const EXAMPLES = {
+  en: [
+    "Hello, how are you?",
+    "Thank you very much!",
+    "Where is the bathroom?",
+    "I would like a cup of coffee.",
+    "See you tomorrow!"
+  ],
+  vi: [
+    "Xin chào, bạn khỏe không?",
+    "Cảm ơn bạn rất nhiều!",
+    "Nhà vệ sinh ở đâu?",
+    "Tôi muốn một tách cà phê.",
+    "Hẹn gặp bạn ngày mai!"
+  ]
+};
+
+const PLACEHOLDERS = {
+  en: "e.g. Where is the train station?",
+  vi: "ví dụ: Nhà vệ sinh ở đâu?",
+  auto: "English or Tiếng Việt…"
+};
+
+function renderExamples(lang) {
+  const key = lang === "vi" ? "vi" : "en";
+  const chips = $("chips");
+  chips.innerHTML = "";
+  EXAMPLES[key].forEach((ex) => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = ex;
+    b.addEventListener("click", () => {
+      $("input").value = ex;
+      translate();
+    });
+    chips.appendChild(b);
+  });
+  $("input").placeholder = PLACEHOLDERS[lang] || PLACEHOLDERS.en;
+}
 
 function init() {
   if ("speechSynthesis" in window) {
@@ -409,17 +452,8 @@ function init() {
     }
   });
 
-  const chips = $("chips");
-  EXAMPLES.forEach((ex) => {
-    const b = document.createElement("button");
-    b.className = "chip";
-    b.textContent = ex;
-    b.addEventListener("click", () => {
-      $("input").value = ex;
-      translate();
-    });
-    chips.appendChild(b);
-  });
+  renderExamples($("source-lang").value);
+  $("source-lang").addEventListener("change", () => renderExamples($("source-lang").value));
 
   $("audio-file").addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];

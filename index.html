@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>English → Mandarin Translator + TTS + Speech Scoring</title>
+<title>English / Tiếng Việt → Mandarin Translator + TTS + Speech Scoring</title>
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3/dist/index.js"></script>
 <script type="importmap">
 {
@@ -47,6 +47,27 @@
     font-family: inherit;
   }
   textarea:focus { border-color: #dc2626; }
+  .source-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: .85rem;
+    color: #92400e;
+    font-weight: 600;
+  }
+  #source-lang {
+    flex: none;
+    min-width: 190px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: 2px solid #fbbf24;
+    background: #fff;
+    font-size: .85rem;
+    color: #7f1d1d;
+    font-family: inherit;
+    font-weight: 500;
+  }
   .controls {
     display: flex;
     gap: 12px;
@@ -176,8 +197,17 @@
 </head>
 <body>
 <div class="app">
-  <h1>🗣️ English → Mandarin</h1>
-  <p class="sub">Translate, listen, then upload a recording and get speech feedback.</p>
+  <h1>🗣️ English / Tiếng Việt → Mandarin</h1>
+  <p class="sub">Translate from English or Vietnamese, listen, then upload a recording and get speech feedback.</p>
+
+  <div class="source-row">
+    <label for="source-lang">輸入語言 Input</label>
+    <select id="source-lang">
+      <option value="en" selected>English</option>
+      <option value="vi">Tiếng Việt（越南文）</option>
+      <option value="auto">自動偵測 Auto</option>
+    </select>
+  </div>
 
   <textarea id="input" rows="2" placeholder="e.g. Where is the train station?"></textarea>
 

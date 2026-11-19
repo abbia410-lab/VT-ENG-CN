@@ -18,7 +18,8 @@ leaves your device.
 
 ## Features
 
-- **Translation** — MyMemory with Google fallback
+- **Translation** — English or Vietnamese input (auto-detect available),
+  via MyMemory with Google fallback
 - **Pinyin** — tone-marked pinyin via `pinyin-pro`
 - **TTS** — the browser's Mandarin speech voices
 - **Speech scoring** — Whisper (`whisper-small` by default) runs locally with
