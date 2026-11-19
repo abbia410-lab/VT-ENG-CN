@@ -76,6 +76,18 @@ async function translateGoogle(text) {
   return decodeEntities(out.trim());
 }
 
+let traditionalizer = null;
+
+function toTraditional(text) {
+  try {
+    if (!window.OpenCC || !window.OpenCC.Converter) return text;
+    if (!traditionalizer) traditionalizer = window.OpenCC.Converter({ from: "cn", to: "twp" });
+    return traditionalizer(String(text || ""));
+  } catch (e) {
+    return text;
+  }
+}
+
 function toPinyin(hanzi) {
   try {
     if (window.pinyinPro && window.pinyinPro.pinyin) {
@@ -108,14 +120,17 @@ async function translate() {
     } catch (e) {
       zh = await translateGoogle(text);
     }
-    $("hanzi").textContent = zh;
+    // Show Traditional Chinese, but derive pinyin from the original text so
+    // pinyin-pro does not pick traditional-only readings (e.g. 車 → jū).
+    const zhTraditional = toTraditional(zh);
+    $("hanzi").textContent = zhTraditional;
     const py = toPinyin(zh);
     $("pinyin").textContent = py;
     $("pinyin").style.display = py ? "block" : "none";
     $("result").classList.remove("hidden");
-    $("target-text").value = zh;
+    $("target-text").value = zhTraditional;
     setStatus("");
-    speak(zh);
+    speak(zhTraditional);
   } catch (e) {
     setStatus("Translation failed — the free translation APIs may be unreachable. Try again.");
   } finally {
