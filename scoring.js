@@ -17,6 +17,17 @@
   var TONE_RE = /^([A-Za-z\u00fc\u00dcvV]+)([0-5])$/;
 
   var _simplifier = null;
+  var _traditionalizer = null;
+
+  function toTraditional(text) {
+    if (!global.OpenCC || !global.OpenCC.Converter) return text;
+    try {
+      if (!_traditionalizer) _traditionalizer = global.OpenCC.Converter({ from: "cn", to: "twp" });
+      return _traditionalizer(String(text || ""));
+    } catch (e) {
+      return text;
+    }
+  }
 
   function simplify(text) {
     if (!global.OpenCC || !global.OpenCC.Converter) return text;
@@ -255,7 +266,7 @@
 
     return {
       target: clean,
-      asr: String(asrText || "").trim(),
+      asr: toTraditional(String(asrText || "").trim()),
       chars: chars,
       missing: missing,
       wrong: wrong,
