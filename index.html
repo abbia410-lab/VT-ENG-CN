@@ -3,8 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>English → Mandarin Translator + TTS</title>
+<title>English → Mandarin Translator + TTS + Speech Scoring</title>
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3/dist/index.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "onnxruntime-web/webgpu": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort.webgpu.bundle.min.mjs",
+    "onnxruntime-common": "https://cdn.jsdelivr.net/npm/onnxruntime-common@1.31.0-dev.20260911-2a43ec07e/dist/esm/index.js"
+  }
+}
+</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -12,16 +20,16 @@
     background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 50%, #dc2626 100%);
     min-height: 100vh;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
-    padding: 20px;
+    padding: 24px 16px 40px;
   }
   .app {
     background: #fffbeb;
     border-radius: 20px;
     box-shadow: 0 20px 60px rgba(0,0,0,.35);
     width: 100%;
-    max-width: 560px;
+    max-width: 640px;
     padding: 28px;
   }
   h1 { font-size: 1.5rem; color: #7f1d1d; }
@@ -36,6 +44,7 @@
     outline: none;
     background: #fff;
     transition: border-color .15s;
+    font-family: inherit;
   }
   textarea:focus { border-color: #dc2626; }
   .controls {
@@ -47,12 +56,14 @@
   }
   select {
     flex: 1;
-    min-width: 180px;
+    min-width: 160px;
     padding: 8px 10px;
     border-radius: 10px;
     border: 2px solid #fbbf24;
     background: #fff;
     font-size: .85rem;
+    color: #7f1d1d;
+    font-family: inherit;
   }
   .rate-wrap { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: #92400e; }
   input[type=range] { width: 110px; accent-color: #dc2626; }
@@ -67,6 +78,7 @@
     font-weight: 700;
     cursor: pointer;
     transition: background .15s, transform .05s;
+    font-family: inherit;
   }
   .go:hover { background: #b91c1c; }
   .go:active { transform: scale(.98); }
@@ -94,6 +106,7 @@
     font-size: .95rem;
     cursor: pointer;
     transition: background .15s;
+    font-family: inherit;
   }
   .replay:hover { background: #fbbf24; }
   .examples { margin-top: 18px; }
@@ -108,14 +121,63 @@
     font-size: .82rem;
     cursor: pointer;
     transition: all .15s;
+    font-family: inherit;
   }
   .chip:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+  /* ---- speech scoring ---- */
+  .divider { height: 1px; background: #fde68a; margin: 26px 0 22px; }
+  .score-section h2 { font-size: 1.15rem; color: #7f1d1d; margin-bottom: 4px; }
+  .score-section .hint { font-size: .84rem; color: #92400e; margin-bottom: 14px; }
+  .field-label { display: block; font-size: .8rem; font-weight: 600; color: #92400e; margin: 12px 0 6px; }
+  #target-text { font-size: 1.05rem; }
+  .audio-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 10px 0 6px;
+  }
+  .file-btn, .rec-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 10px;
+    border: 2px solid #fbbf24;
+    background: #fff;
+    color: #7f1d1d;
+    font-size: .85rem;
+    font-weight: 600;
+    padding: 9px 14px;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: inherit;
+  }
+  .file-btn:hover, .rec-btn:hover { background: #fef3c7; }
+  .rec-btn.recording {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,.45); }
+    50% { box-shadow: 0 0 0 8px rgba(220,38,38,0); }
+  }
+  .model-wrap { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: #92400e; margin-left: auto; }
+  .model-wrap select { min-width: 170px; flex: none; }
+  #audio-player { width: 100%; margin-top: 10px; }
+  #file-name { font-size: .78rem; color: #9a3412; margin-top: 4px; min-height: 16px; word-break: break-all; }
+  #score-btn { margin-top: 14px; }
+  #score-status { min-height: 20px; font-size: .83rem; color: #b45309; margin-top: 10px; }
+  #report { margin-top: 4px; }
+  .disclaimer { font-size: .74rem; color: #9a3412; margin-top: 14px; line-height: 1.6; }
 </style>
 </head>
 <body>
 <div class="app">
   <h1>🗣️ English → Mandarin</h1>
-  <p class="sub">Type an English word or phrase — get 汉字 + pīnyīn, spoken aloud.</p>
+  <p class="sub">Translate, listen, then upload a recording and get speech feedback.</p>
 
   <textarea id="input" rows="2" placeholder="e.g. Where is the train station?"></textarea>
 
@@ -137,180 +199,46 @@
     <p>TRY AN EXAMPLE</p>
     <div class="chips" id="chips"></div>
   </div>
+
+  <div class="divider"></div>
+
+  <section class="score-section">
+    <h2>🎙️ 語音評分 Speech Scoring</h2>
+    <p class="hint">朗讀上面的中文句子，上傳音檔或用麥克風錄音，取得內容、聲調與流暢度分數。</p>
+
+    <label class="field-label" for="target-text">目標句子 Target sentence（可修改）</label>
+    <textarea id="target-text" rows="2" placeholder="翻譯後會自動填入，也可以直接貼上中文句子"></textarea>
+
+    <div class="audio-controls">
+      <label class="file-btn" for="audio-file">📁 上傳音檔 Upload</label>
+      <input type="file" id="audio-file" accept="audio/*" hidden>
+      <button class="rec-btn" id="record-btn" type="button">● 錄音 Record</button>
+      <div class="model-wrap">
+        <span>模型</span>
+        <select id="model" title="Whisper model (runs in your browser)">
+          <option value="Xenova/whisper-small" selected>whisper-small（最準，約 240MB）</option>
+          <option value="Xenova/whisper-base">whisper-base（較快，約 90MB）</option>
+          <option value="Xenova/whisper-tiny">whisper-tiny（最快，約 45MB）</option>
+        </select>
+      </div>
+    </div>
+
+    <audio id="audio-player" controls hidden></audio>
+    <div id="file-name"></div>
+
+    <button class="go" id="score-btn">開始評分 Score my speech</button>
+    <div id="score-status"></div>
+    <div id="report"></div>
+
+    <p class="disclaimer">
+      模型在你的瀏覽器內執行（第一次需下載 Whisper 模型，之後會快取），音檔不會上傳到伺服器。
+      分數依 Whisper 辨識結果與拼音／聲調比對、語速與停頓計算，屬練習回饋，非音素級（GOP）鑑定。
+    </p>
+  </section>
 </div>
 
-<script>
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var zhVoices = [];
-  var currentHanzi = "";
-
-  var EXAMPLES = [
-    "Hello, how are you?",
-    "Thank you very much!",
-    "Where is the bathroom?",
-    "I would like a cup of coffee.",
-    "See you tomorrow!"
-  ];
-
-  function setStatus(msg) { $("status").textContent = msg; }
-
-  // ---- Mandarin voices from the browser/OS ----
-  function loadVoices() {
-    if (!("speechSynthesis" in window)) return;
-    var all = window.speechSynthesis.getVoices();
-    zhVoices = all.filter(function (v) {
-      return v.lang && v.lang.toLowerCase().replace("_", "-").indexOf("zh") === 0;
-    });
-    var sel = $("voice");
-    sel.innerHTML = "";
-    if (zhVoices.length === 0) {
-      var o = document.createElement("option");
-      o.textContent = "System default (zh-CN)";
-      o.value = "-1";
-      sel.appendChild(o);
-      return;
-    }
-    zhVoices.forEach(function (v, i) {
-      var o = document.createElement("option");
-      o.value = String(i);
-      o.textContent = v.name + " (" + v.lang + ")";
-      sel.appendChild(o);
-    });
-    // Prefer a mainland Mandarin (zh-CN) voice if present
-    for (var i = 0; i < zhVoices.length; i++) {
-      if (zhVoices[i].lang.toLowerCase().replace("_", "-").indexOf("zh-cn") === 0) {
-        sel.value = String(i);
-        break;
-      }
-    }
-  }
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-    loadVoices();
-  }
-
-  function speak(text) {
-    if (!("speechSynthesis" in window)) {
-      setStatus("Sorry — this browser doesn't support speech synthesis.");
-      return;
-    }
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = "zh-CN";
-    var idx = parseInt($("voice").value, 10);
-    if (!isNaN(idx) && idx >= 0 && zhVoices[idx]) u.voice = zhVoices[idx];
-    u.rate = parseFloat($("rate").value);
-    window.speechSynthesis.speak(u);
-  }
-
-  // ---- Translation: MyMemory (primary) -> Google gtx (fallback) ----
-  function translateMyMemory(text) {
-    var url = "https://api.mymemory.translated.net/get?q=" +
-      encodeURIComponent(text) + "&langpair=en|zh-CN";
-    return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
-      var t = j && j.responseData && j.responseData.translatedText;
-      if (t && t.toUpperCase().indexOf("MYMEMORY WARNING") === -1 &&
-          t.toUpperCase().indexOf("QUERY LENGTH LIMIT") === -1) {
-        return t;
-      }
-      throw new Error("MyMemory unavailable");
-    });
-  }
-
-  function translateGoogle(text) {
-    var url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=" +
-      encodeURIComponent(text);
-    return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
-      var out = "";
-      (j[0] || []).forEach(function (seg) { if (seg && seg[0]) out += seg[0]; });
-      if (out) return out;
-      throw new Error("Google fallback unavailable");
-    });
-  }
-
-  function toPinyin(hanzi) {
-    try {
-      if (window.pinyinPro && window.pinyinPro.pinyin) {
-        return window.pinyinPro.pinyin(hanzi, { toneType: "symbol", type: "string" });
-      }
-    } catch (e) { /* pinyin is a bonus — ignore failures */ }
-    return "";
-  }
-
-  var busy = false;
-  function go() {
-    if (busy) return;
-    var text = $("input").value.trim();
-    if (!text) { setStatus("Type an English word or phrase first 🙂"); return; }
-    busy = true;
-    $("go").disabled = true;
-    setStatus("Translating…");
-
-    translateMyMemory(text).catch(function () { return translateGoogle(text); })
-      .then(function (zh) {
-        currentHanzi = zh;
-        $("hanzi").textContent = zh;
-        var py = toPinyin(zh);
-        $("pinyin").textContent = py;
-        $("pinyin").style.display = py ? "block" : "none";
-        $("result").classList.remove("hidden");
-        setStatus("");
-        speak(zh);
-      })
-      .catch(function () {
-        setStatus("Translation failed — the free translation APIs may be unreachable from here. Try again.");
-      })
-      .then(function () {
-        busy = false;
-        $("go").disabled = false;
-      });
-  }
-
-  // ---- Wire up UI ----
-  $("go").addEventListener("click", go);
-  $("replay").addEventListener("click", function () { if (currentHanzi) speak(currentHanzi); });
-  $("input").addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(); }
-  });
-
-  var chips = $("chips");
-  EXAMPLES.forEach(function (ex) {
-    var b = document.createElement("button");
-    b.className = "chip";
-    b.textContent = ex;
-    b.addEventListener("click", function () {
-      $("input").value = ex;
-      go();
-    });
-    chips.appendChild(b);
-  });
-})();
-</script>
+<script src="https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/full.js"></script>
+<script src="scoring.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
-<script data-huggingchat-badge="script">
-(function () {
-	try {
-		if (document.querySelector("[data-huggingchat-badge]:not(script)")) return;
-		var host = document.createElement("div");
-		host.setAttribute("data-huggingchat-badge", "");
-		var styles = [["all","initial"],["position","fixed"],["right","12px"],["bottom","12px"],["z-index","2147483647"],["display","block"],["visibility","visible"],["opacity","1"],["pointer-events","auto"],["width","auto"],["height","auto"],["margin","0"],["padding","0"],["max-width","none"],["max-height","none"],["transform","none"],["filter","none"],["clip-path","none"],["color-scheme","light"]];
-		for (var i = 0; i < styles.length; i++) {
-			host.style.setProperty(styles[i][0], styles[i][1], "important");
-		}
-		host.attachShadow({ mode: "closed" }).innerHTML = "<style>\n:host { all: initial; }\na {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  box-sizing: border-box;\n  height: 26px;\n  padding: 0 9px 0 7px;\n  border-radius: 999px;\n  border: 1px solid rgba(0, 0, 0, 0.07);\n  background: rgba(255, 255, 255, 0.92);\n  -webkit-backdrop-filter: saturate(180%) blur(8px);\n  backdrop-filter: saturate(180%) blur(8px);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 6px 16px rgba(0, 0, 0, 0.06);\n  color: #111827;\n  font: 500 11px/1 ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif;\n  letter-spacing: 0.01em;\n  text-decoration: none;\n  white-space: nowrap;\n  opacity: 0.72;\n  transition: opacity 0.15s ease, transform 0.15s ease;\n}\na:hover, a:focus-visible { opacity: 1; transform: translateY(-1px); }\nsvg { width: 14px; height: 14px; flex: none; }\n@media print { a { display: none; } }\n<\/style><a href=\"https://huggingface.co/chat\" target=\"_blank\" rel=\"noopener noreferrer nofollow\"><svg viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\"><path d=\"M16.0006 25.9992C13.8266 25.999 11.7118 25.2901 9.97686 23.9799C8.2419 22.6698 6.98127 20.8298 6.38599 18.7388C5.79071 16.6478 5.89323 14.4198 6.678 12.3923C7.46278 10.3648 8.88705 8.64837 10.735 7.50308C12.5829 6.35779 14.7538 5.84606 16.9187 6.04544C19.0837 6.24481 21.1246 7.14442 22.7323 8.60795C24.34 10.0715 25.4268 12.0192 25.8281 14.1559C26.2293 16.2926 25.9232 18.5019 24.9561 20.449C24.7703 20.8042 24.7223 21.2155 24.8211 21.604L25.4211 23.8316C25.4803 24.0518 25.4805 24.2837 25.4216 24.5039C25.3627 24.7242 25.2468 24.925 25.0856 25.0862C24.9244 25.2474 24.7235 25.3633 24.5033 25.4222C24.283 25.4811 24.0512 25.4809 23.831 25.4217L21.6034 24.8217C21.2172 24.7248 20.809 24.7729 20.4558 24.9567C19.0683 25.6467 17.5457 26.0068 16.0006 26.0068V25.9992Z\" fill=\"currentColor\"/><path d=\"M9.62598 16.0013C9.62598 15.3799 10.1294 14.8765 10.7508 14.8765C11.3721 14.8765 11.8756 15.3799 11.8756 16.0013C11.8756 17.0953 12.3102 18.1448 13.0838 18.9184C13.8574 19.692 14.9069 20.1266 16.001 20.1267C17.095 20.1267 18.1445 19.692 18.9181 18.9184C19.6918 18.1448 20.1264 17.0953 20.1264 16.0013C20.1264 15.3799 20.6299 14.8765 21.2512 14.8765C21.8725 14.8765 22.3759 15.3799 22.3759 16.0013C22.3759 17.6921 21.7046 19.3137 20.509 20.5093C19.3134 21.7049 17.6918 22.3762 16.001 22.3762C14.3102 22.3762 12.6885 21.7049 11.4929 20.5093C10.2974 19.3137 9.62598 17.6921 9.62598 16.0013Z\" fill=\"#fff\"/><\/svg><span>Made with HuggingChat<\/span><\/a>";
-		function attach() {
-			var parent = document.body || document.documentElement;
-			if (parent && host.parentNode !== parent) parent.appendChild(host);
-		}
-		attach();
-		// Artifacts that rewrite document.body wholesale would drop the badge.
-		if (document.body && typeof MutationObserver === "function") {
-			new MutationObserver(attach).observe(document.body, { childList: true });
-		} else {
-			document.addEventListener("DOMContentLoaded", attach);
-		}
-	} catch (e) {}
-})();
-</script>
