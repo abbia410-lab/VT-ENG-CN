@@ -1,0 +1,6 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+transformers>=4.45,<5
+gradio==5.49.1
+pypinyin==0.55.0
+gTTS==2.5.4
