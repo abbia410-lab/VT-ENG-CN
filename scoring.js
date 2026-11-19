@@ -466,7 +466,7 @@
       '<div class="ps-top"><div class="ps-score"><b>' +
       (hasScore ? Math.round(r.fluency) : "--") + "</b><span>" +
       (hasScore ? "\u6d41\u66a2 " + esc(r.grade) : "\u6d41\u66a2") + "</span></div>" +
-      '<div><div class="ps-title">\u72ec\u7acb\u8a9e\u97f3\u5206\u6790</div>' +
+      '<div><div class="ps-title">\u7368\u7acb\u8a9e\u97f3\u5206\u6790</div>' +
       '<div class="ps-sub">\u672a\u8a2d\u5b9a\u76ee\u6a19\u53e5 \u00b7 \u50c5\u8a55\u4f30\u6d41\u66a2\u5ea6</div></div></div>' +
       '<div class="ps-transcript">' + esc(r.asr || "\uff08\u6c92\u6709\u8fa8\u8b58\u5230\u8a9e\u97f3\uff09") + "</div>" +
       bar("\u6d41\u66a2", r.fluency, "\u8a9e\u901f " + rateTxt + (r.pauses ? " \u00b7 \u505c\u9813 " + r.pauses + " \u6b21" : "")) +
