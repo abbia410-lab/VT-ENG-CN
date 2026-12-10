@@ -31,6 +31,14 @@ CSS = """
 footer { display: none !important; }
 """
 
+# Vercel Speed Insights injection script
+SPEED_INSIGHTS_HEAD = """
+<script type="module">
+  import { injectSpeedInsights } from 'https://cdn.jsdelivr.net/npm/@vercel/speed-insights@2.1.0/dist/index.mjs';
+  injectSpeedInsights();
+</script>
+"""
+
 
 # --------------------------------------------------------------------------- #
 # Speech recognition
@@ -208,6 +216,7 @@ with gr.Blocks(
     css=CSS,
     theme=gr.themes.Soft(primary_hue="red", secondary_hue="amber", neutral_hue="stone"),
     title="English → Mandarin Translator + Speech Scoring",
+    head=SPEED_INSIGHTS_HEAD,
 ) as demo:
     gr.Markdown(
         "# 🗣️ English → Mandarin\n"
