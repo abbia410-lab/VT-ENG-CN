@@ -49,5 +49,9 @@ pronunciation assessment.
 - `gemini.js` — `@google/genai` client wrapper (`gemini-4-hydrogen` & `gemini-3.8-flash-tts`) + PCM-to-WAV helper
 - `scoring.js` — pinyin alignment, 3D scoring, Skill 04 & Gemini AI coaching report rendering
 - `.agents/skills/vt-eng-cn-coach/SKILL.md` — consolidated 4-stage skill specification
+- `.agents/skills/` — agent skills for working on this repo:
+  - `gemini-api` ([google/skills](https://github.com/google/skills)) — `@google/genai` usage for `gemini.js`
+  - `webapp-testing` ([anthropics/skills](https://github.com/anthropics/skills)) — Playwright testing of the UI flow
+  - `frontend-design` ([anthropics/skills](https://github.com/anthropics/skills)) — UI design guidance for `index.html`
 - `backend/` — optional Gradio + `transformers` version of the same scorer
   (needs a CPU-backed Space; kept for reference)
