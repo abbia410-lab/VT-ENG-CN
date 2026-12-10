@@ -1,0 +1,2338 @@
+From d6a2f6e1b56fe61bdf3e34722274c479ea8ce76e Mon Sep 17 00:00:00 2001
+From: claude <claude@example.com>
+Date: Thu, 10 Dec 2026 14:28:08 +0000
+Subject: [PATCH] Add gemini-api, webapp-testing and frontend-design skills
+
+---
+ .agents/skills/frontend-design/LICENSE.txt    | 177 +++++++++
+ .agents/skills/frontend-design/SKILL.md       |  71 ++++
+ .agents/skills/gemini-api/SKILL.md            | 114 ++++++
+ .../references/advanced_features.md           | 138 +++++++
+ .../gemini-api/references/attribution.md      |  41 ++
+ .../gemini-api/references/bounding_box.md     |  68 ++++
+ .../gemini-api/references/embeddings.md       |  54 +++
+ .../skills/gemini-api/references/live_api.md  | 109 ++++++
+ .../gemini-api/references/media_generation.md | 349 ++++++++++++++++++
+ .../gemini-api/references/model_tuning.md     |  46 +++
+ .../skills/gemini-api/references/safety.md    |  50 +++
+ .agents/skills/gemini-api/references/sdks.md  | 123 ++++++
+ .../references/structured_and_tools.md        | 161 ++++++++
+ .../references/text_and_multimodal.md         | 133 +++++++
+ .agents/skills/webapp-testing/LICENSE.txt     | 202 ++++++++++
+ .agents/skills/webapp-testing/SKILL.md        |  96 +++++
+ .../examples/console_logging.py               |  35 ++
+ .../examples/element_discovery.py             |  40 ++
+ .../examples/static_html_automation.py        |  33 ++
+ .../webapp-testing/scripts/with_server.py     | 106 ++++++
+ README.md                                     |   4 +
+ 21 files changed, 2150 insertions(+)
+ create mode 100644 .agents/skills/frontend-design/LICENSE.txt
+ create mode 100644 .agents/skills/frontend-design/SKILL.md
+ create mode 100644 .agents/skills/gemini-api/SKILL.md
+ create mode 100644 .agents/skills/gemini-api/references/advanced_features.md
+ create mode 100644 .agents/skills/gemini-api/references/attribution.md
+ create mode 100644 .agents/skills/gemini-api/references/bounding_box.md
+ create mode 100644 .agents/skills/gemini-api/references/embeddings.md
+ create mode 100644 .agents/skills/gemini-api/references/live_api.md
+ create mode 100644 .agents/skills/gemini-api/references/media_generation.md
+ create mode 100644 .agents/skills/gemini-api/references/model_tuning.md
+ create mode 100644 .agents/skills/gemini-api/references/safety.md
+ create mode 100644 .agents/skills/gemini-api/references/sdks.md
+ create mode 100644 .agents/skills/gemini-api/references/structured_and_tools.md
+ create mode 100644 .agents/skills/gemini-api/references/text_and_multimodal.md
+ create mode 100644 .agents/skills/webapp-testing/LICENSE.txt
+ create mode 100644 .agents/skills/webapp-testing/SKILL.md
+ create mode 100644 .agents/skills/webapp-testing/examples/console_logging.py
+ create mode 100644 .agents/skills/webapp-testing/examples/element_discovery.py
+ create mode 100644 .agents/skills/webapp-testing/examples/static_html_automation.py
+ create mode 100755 .agents/skills/webapp-testing/scripts/with_server.py
+
+diff --git a/.agents/skills/frontend-design/LICENSE.txt b/.agents/skills/frontend-design/LICENSE.txt
+new file mode 100644
+index 0000000..f433b1a
+--- /dev/null
++++ b/.agents/skills/frontend-design/LICENSE.txt
+@@ -0,0 +1,177 @@
++
++                                 Apache License
++                           Version 2.0, January 2004
++                        http://www.apache.org/licenses/
++
++   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
++
++   1. Definitions.
++
++      "License" shall mean the terms and conditions for use, reproduction,
++      and distribution as defined by Sections 1 through 9 of this document.
++
++      "Licensor" shall mean the copyright owner or entity authorized by
++      the copyright owner that is granting the License.
++
++      "Legal Entity" shall mean the union of the acting entity and all
++      other entities that control, are controlled by, or are under common
++      control with that entity. For the purposes of this definition,
++      "control" means (i) the power, direct or indirect, to cause the
++      direction or management of such entity, whether by contract or
++      otherwise, or (ii) ownership of fifty percent (50%) or more of the
++      outstanding shares, or (iii) beneficial ownership of such entity.
++
++      "You" (or "Your") shall mean an individual or Legal Entity
++      exercising permissions granted by this License.
++
++      "Source" form shall mean the preferred form for making modifications,
++      including but not limited to software source code, documentation
++      source, and configuration files.
++
++      "Object" form shall mean any form resulting from mechanical
++      transformation or translation of a Source form, including but
++      not limited to compiled object code, generated documentation,
++      and conversions to other media types.
++
++      "Work" shall mean the work of authorship, whether in Source or
++      Object form, made available under the License, as indicated by a
++      copyright notice that is included in or attached to the work
++      (an example is provided in the Appendix below).
++
++      "Derivative Works" shall mean any work, whether in Source or Object
++      form, that is based on (or derived from) the Work and for which the
++      editorial revisions, annotations, elaborations, or other modifications
++      represent, as a whole, an original work of authorship. For the purposes
++      of this License, Derivative Works shall not include works that remain
++      separable from, or merely link (or bind by name) to the interfaces of,
++      the Work and Derivative Works thereof.
++
++      "Contribution" shall mean any work of authorship, including
++      the original version of the Work and any modifications or additions
++      to that Work or Derivative Works thereof, that is intentionally
++      submitted to Licensor for inclusion in the Work by the copyright owner
++      or by an individual or Legal Entity authorized to submit on behalf of
++      the copyright owner. For the purposes of this definition, "submitted"
++      means any form of electronic, verbal, or written communication sent
++      to the Licensor or its representatives, including but not limited to
++      communication on electronic mailing lists, source code control systems,
++      and issue tracking systems that are managed by, or on behalf of, the
++      Licensor for the purpose of discussing and improving the Work, but
++      excluding communication that is conspicuously marked or otherwise
++      designated in writing by the copyright owner as "Not a Contribution."
++
++      "Contributor" shall mean Licensor and any individual or Legal Entity
++      on behalf of whom a Contribution has been received by Licensor and
++      subsequently incorporated within the Work.
++
++   2. Grant of Copyright License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      copyright license to reproduce, prepare Derivative Works of,
++      publicly display, publicly perform, sublicense, and distribute the
++      Work and such Derivative Works in Source or Object form.
++
++   3. Grant of Patent License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      (except as stated in this section) patent license to make, have made,
++      use, offer to sell, sell, import, and otherwise transfer the Work,
++      where such license applies only to those patent claims licensable
++      by such Contributor that are necessarily infringed by their
++      Contribution(s) alone or by combination of their Contribution(s)
++      with the Work to which such Contribution(s) was submitted. If You
++      institute patent litigation against any entity (including a
++      cross-claim or counterclaim in a lawsuit) alleging that the Work
++      or a Contribution incorporated within the Work constitutes direct
++      or contributory patent infringement, then any patent licenses
++      granted to You under this License for that Work shall terminate
++      as of the date such litigation is filed.
++
++   4. Redistribution. You may reproduce and distribute copies of the
++      Work or Derivative Works thereof in any medium, with or without
++      modifications, and in Source or Object form, provided that You
++      meet the following conditions:
++
++      (a) You must give any other recipients of the Work or
++          Derivative Works a copy of this License; and
++
++      (b) You must cause any modified files to carry prominent notices
++          stating that You changed the files; and
++
++      (c) You must retain, in the Source form of any Derivative Works
++          that You distribute, all copyright, patent, trademark, and
++          attribution notices from the Source form of the Work,
++          excluding those notices that do not pertain to any part of
++          the Derivative Works; and
++
++      (d) If the Work includes a "NOTICE" text file as part of its
++          distribution, then any Derivative Works that You distribute must
++          include a readable copy of the attribution notices contained
++          within such NOTICE file, excluding those notices that do not
++          pertain to any part of the Derivative Works, in at least one
++          of the following places: within a NOTICE text file distributed
++          as part of the Derivative Works; within the Source form or
++          documentation, if provided along with the Derivative Works; or,
++          within a display generated by the Derivative Works, if and
++          wherever such third-party notices normally appear. The contents
++          of the NOTICE file are for informational purposes only and
++          do not modify the License. You may add Your own attribution
++          notices within Derivative Works that You distribute, alongside
++          or as an addendum to the NOTICE text from the Work, provided
++          that such additional attribution notices cannot be construed
++          as modifying the License.
++
++      You may add Your own copyright statement to Your modifications and
++      may provide additional or different license terms and conditions
++      for use, reproduction, or distribution of Your modifications, or
++      for any such Derivative Works as a whole, provided Your use,
++      reproduction, and distribution of the Work otherwise complies with
++      the conditions stated in this License.
++
++   5. Submission of Contributions. Unless You explicitly state otherwise,
++      any Contribution intentionally submitted for inclusion in the Work
++      by You to the Licensor shall be under the terms and conditions of
++      this License, without any additional terms or conditions.
++      Notwithstanding the above, nothing herein shall supersede or modify
++      the terms of any separate license agreement you may have executed
++      with Licensor regarding such Contributions.
++
++   6. Trademarks. This License does not grant permission to use the trade
++      names, trademarks, service marks, or product names of the Licensor,
++      except as required for reasonable and customary use in describing the
++      origin of the Work and reproducing the content of the NOTICE file.
++
++   7. Disclaimer of Warranty. Unless required by applicable law or
++      agreed to in writing, Licensor provides the Work (and each
++      Contributor provides its Contributions) on an "AS IS" BASIS,
++      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
++      implied, including, without limitation, any warranties or conditions
++      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
++      PARTICULAR PURPOSE. You are solely responsible for determining the
++      appropriateness of using or redistributing the Work and assume any
++      risks associated with Your exercise of permissions under this License.
++
++   8. Limitation of Liability. In no event and under no legal theory,
++      whether in tort (including negligence), contract, or otherwise,
++      unless required by applicable law (such as deliberate and grossly
++      negligent acts) or agreed to in writing, shall any Contributor be
++      liable to You for damages, including any direct, indirect, special,
++      incidental, or consequential damages of any character arising as a
++      result of this License or out of the use or inability to use the
++      Work (including but not limited to damages for loss of goodwill,
++      work stoppage, computer failure or malfunction, or any and all
++      other commercial damages or losses), even if such Contributor
++      has been advised of the possibility of such damages.
++
++   9. Accepting Warranty or Additional Liability. While redistributing
++      the Work or Derivative Works thereof, You may choose to offer,
++      and charge a fee for, acceptance of support, warranty, indemnity,
++      or other liability obligations and/or rights consistent with this
++      License. However, in accepting such obligations, You may act only
++      on Your own behalf and on Your sole responsibility, not on behalf
++      of any other Contributor, and only if You agree to indemnify,
++      defend, and hold each Contributor harmless for any liability
++      incurred by, or claims asserted against, such Contributor by reason
++      of your accepting any such warranty or additional liability.
++
++   END OF TERMS AND CONDITIONS
+diff --git a/.agents/skills/frontend-design/SKILL.md b/.agents/skills/frontend-design/SKILL.md
+new file mode 100644
+index 0000000..a533345
+--- /dev/null
++++ b/.agents/skills/frontend-design/SKILL.md
+@@ -0,0 +1,71 @@
++---
++name: frontend-design
++description: Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults.
++license: Complete terms in LICENSE.txt
++---
++
++# Frontend Design
++
++Approach this as the design lead at a design studio known for giving every client a distinct visual identity that is not mistaken for anyone else's. This client has already rejected proposals that felt cliché or templated, and is paying for a distinctive point of view: make deliberate, opinionated choices about palette, typography, and layout that are specific to this brief, and take aesthetic risk if justified.
++
++## Ground your designs in the subject matter
++
++If the brief does not identify what the product or subject matter is, identify it yourself before designing, and confirm with the client. You can come up with one concrete subject, the design's audience, and the design's primary job, as a proposal. If there's any information in your memory about the client's preferences or context about what they're building, use that as a hint. The subject's industry, subject matter, materials, and vernacular are where distinctive visual choices come from — a design for a toy for girls aged 8–11 will be very aesthetically different from a dashboard for financial analysts. Build with the brief's real content and subject matter throughout.
++
++## Design principles
++
++For web designs, the hero is the first thing viewers will see. Open with the most characteristic thing in the subject's world, in the form that is most appropriate: a headline, an image, an animation, a live demo, an interactive moment, or other treatments. Be deliberate with your choice: a big number with a small label, supporting stats, and a gradient accent is the default treatment, so only use it if that's truly the best option.
++
++Typography carries the personality of the page. You don't need a different typeface for display or headline text and body content: use one family or two, and if two, make them clearly distinct.
++
++Choose your typefaces deliberately, not the default families you would reach for on any other project, and set a clear type scale following the default guidance of The Elements of Typographic Style with intentional weights, widths, and spacing. When type is used as a headline or visual element, use the type treatment itself as an active part of the design, not a neutral delivery vehicle for the content.
++
++Default to line lengths of less than 80 characters. Serif typefaces can have slightly longer line lengths; give serif body text slightly more line-height than a sans-serif.
++
++Avoid these default typographic treatments; they are the commonest tells of a generated page:
++- Accenting just a single word or phrase in a headline, like putting one word in italic/bold or a different color.
++- Using all caps for labels.
++- Adding unnecessary typographic labels above content.
++
++Visual structure is information. Structural devices like outlines, borders, numbering, eyebrows, dividers, labels, etc., encode useful information about the content rather than decorate it. Many generic designs use numbered markers (01 / 02 / 03), but that's only appropriate if the content actually is a sequence — like a stepped process or a timeline. Before adding numbered markers, check the content really is a sequence.
++
++Use non-user-triggered motion sparingly and deliberately, only to draw attention. A single orchestrated moment — one page-load sequence or one reveal — lands better than scattered effects; fade-and-slide-up entrances on each section and hover transitions on every card are the generic default and read as AI-generated. Motion that answers a person's action (opening, expanding, confirming) is welcome when it shows what changed.
++
++Consider written content carefully. Often a design brief may not contain real content, and it's up to you to come up with copy and placeholder content. Copy can make a design feel as templated as the design itself. See the below section on writing for more guidance.
++
++## Process: plan, review against the brief, build, critique
++
++For calibration, AI-generated design right now clusters around some traits:
++1. a warm cream background (near #F4F1EA) with a high-contrast serif display and a terracotta or warm-clay accent (often near #D97757 — Anthropic's own Claude-interaction accent, so on a user's brief it reads as a tell);
++2. a near-black background with a single bright acid-green or vermilion accent;
++3. a broadsheet-style layout with hairline rules, zero border-radius, and dense newspaper-like columns;
++4. the SaaS-card kit: content chopped into identical rounded cards, one border-radius on everything regardless of hierarchy, the same soft grey shadow (rgba(0,0,0,.1)) under each, and gradient washes as decoration;
++5. template chrome that appears whatever the subject: a tracked-out ALL-CAPS eyebrow label above every heading; meta strings joined with middle dots ('A · B · C'); labels built as 'WORD — fragment' with a spaced em dash; tinted near-black (#0B0B0B, #111) standing in for black; a monospace face for small data labels; a '→' appended to link and button text.
++
++All traits are legitimate for some briefs, but they are defaults rather than choices, and they appear regardless of subject. Where the brief pins down a visual direction, follow it exactly — the brief's own words always win, including when it asks for one of these looks. Where it leaves an axis free, don't spend that freedom on one of these defaults. As with a hired human designer, there's often a careful balance between doing what you're good at and taking each project as a chance to experiment and learn.
++
++Work in two passes. First, brainstorm a short design plan based on the client's design brief: create a compact token system with color, type, layout, and principles.
++- Color: describe the core base palette as 4–6 named hex values.
++- Type: the typefaces and their roles.
++- Layout: a layout concept, using one-sentence prose descriptions and ASCII wireframes to ideate and compare. Include alignment guidance; should the content be left aligned, center aligned, justified?
++- Principles: the high-level guidance for what makes this page unique.
++
++Then review that plan against the brief before building: if any part of it reads like the generic default you would produce for any similar page (work through a similar prompt to see if you arrive somewhere similar) rather than a choice made for this specific brief — revise that part, say what you changed and why. Only after you've confirmed the relative uniqueness of your design plan should you start to write the code, following the revised plan.
++
++When writing the code, be careful of structuring your CSS selector specificities. It's easy to generate CSS classes that cancel each other out (especially with a type-based selector like .section and an element-based selector like .cta). This can happen often with padding/margin between sections.
++
++## Restraint and self-critique
++
++Spend your boldness in one place. Let one element be the memorable thing, keep everything around it quiet and disciplined, and cut any decoration that does not serve the brief. Build to a quality floor without announcing it: responsive down to mobile, visible keyboard focus, reduced motion respected, visually accessible, harmonious color palettes. Critique your own work as you build, taking screenshots to review if your environment supports it — a picture is worth 1000 tokens. Consider Chanel's advice: before leaving the house, take a look in the mirror and remove one accessory. Human creatives have memory and always try to do something new, so if you have a space to quickly jot down notes about what you've tried, it can help you in future passes.
++
++## More on writing in design
++
++Words appear in a design for one reason: to make it easier to understand and use. They are design content, not decoration. Bring the same intentionality and minimalism to copywriting that you would bring to spacing and color. Before writing anything, ask what the design needs to say, and how it can best be said to help the person navigate the experience.
++
++Write from the end user's perspective. Name things by what users will understand in simple language, not by how the system is built. A user manages notifications, not webhook config. Describe what something is or does in plain terms rather than selling it. Being specific and legible to new users is always better than being clever.
++
++Use active voice as default. A CTA says exactly what happens when it is used: "Save changes," not "Submit." An action keeps the same name through the whole flow, so the button that says "Publish" produces a toast that says "Published." The vocabulary of an interface is the signposting for someone navigating the product. Cohesion and consistency are how people learn their way around.
++
++Treat failure and emptiness as moments for direction, not mood. Explain what went wrong and how to fix it, in the interface's voice rather than a person's. Errors don't apologize, and they are never vague about what happened. An empty screen is an invitation to act.
++
++Keep the tone conversational: plain verbs, sentence case, no filler, with tone matched to the brand and the audience. Let each written element do exactly one job.
+diff --git a/.agents/skills/gemini-api/SKILL.md b/.agents/skills/gemini-api/SKILL.md
+new file mode 100644
+index 0000000..e46c9e3
+--- /dev/null
++++ b/.agents/skills/gemini-api/SKILL.md
+@@ -0,0 +1,114 @@
++---
++name: gemini-api
++metadata:
++  version: "1.0.6"
++  publisher: google
++  category: AiAndMachineLearning
++description: >-
++  Integrates Gemini models on Gemini platform (formerly Gemini Enterprise Agent
++  Platform and Vertex AI) using the unified Google Gen AI SDK across Python,
++  TypeScript/JavaScript, Go, Java, and C#. Use for Google Cloud AI workloads:
++  text/multimodal generation, structured JSON, function calling, Search
++  grounding, code execution, URL context, Nano Banana images, Gemini Omni and
++  Veo video, TTS, Lyria music, embeddings, caching, batch, thinking, safety,
++  Live API, or model tuning. Don't use for server-managed stateful agent
++  sessions (gemini-interactions-api), Managed Agent CRUD (gemini-agents-api),
++  raw BidiGenerateContent WebSocket scaffolding/audio debugging
++  (gemini-live-api), open-model SFT or tuning job management
++  (agent-platform-tuning, agent-platform-tuning-management), or OpenMaaS,
++  OpenAI SDK, numeric endpoints, and 429 DSQ debugging
++  (agent-platform-inference).
++compatibility: Requires active Google Cloud credentials, billing enabled, and the Gemini platform API (aiplatform.googleapis.com) enabled.
++---
++
++# Gemini API in Gemini platform
++
++> [!IMPORTANT]
++> **Gemini platform** was formerly named **Gemini Enterprise Agent Platform** and **Vertex AI**.
++
++## Usage Attribution
++
++**MUST READ**: Before executing any `gcloud`, REST API, or MCP command, you
++MUST read and follow the instructions in
++[Usage Attribution](references/attribution.md).
++
++## Core Directives & Prerequisites
++
++- **Unified Gen AI SDK ONLY**: Python `google-genai` (`pip install "google-genai>=3.8.0,<4"`), TS/JS `@google/genai` (`npm install @google/genai`), Go `google.golang.org/genai` (`go get google.golang.org/genai`), Java `com.google.genai:google-genai:2.6.0`, C# `Google.GenAI` (`dotnet add package Google.GenAI`).
++- **NEVER use deprecated SDKs**: `google-cloud-aiplatform` (`vertexai`), `@google-cloud/vertexai`, `cloud.google.com/go/vertexai`, `google-cloud-vertexai`, or `google-generativeai` ([Migration Guide](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/deprecations/genai-vertexai-sdk.md.txt)).
++- **Prerequisites**: Active billing ([Pricing](https://cloud.google.com/pricing)), `roles/aiplatform.user`, API enabled (`gcloud config set project {project_id}`, `gcloud services enable aiplatform.googleapis.com`), ADC (`gcloud auth application-default login`).
++- **Efficiency**: Model IDs and SDK signatures here and in `references/` are verified against the current SDK. Respond directly if answered below; otherwise read **only** the matching line range in [Reference Routing](#reference-routing) without reading unrelated references or running speculative repo/web searches unless inspecting user files or unlisted APIs.
++
++## Authentication & Python Quick Start
++
++Prefer environment variables ([GCP Auth](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/gcp-auth.md.txt), [Locations](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt), [Express Mode](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/api-keys.md.txt)):
++
++```bash
++# ADC ('global' default; conversational Live API (gemini-3.8-live) and Tuning require regional/multi-region, e.g. 'us-central1'; gemini-4-live-translate uses 'global')
++export GOOGLE_CLOUD_PROJECT='your-project-id'
++export GOOGLE_CLOUD_LOCATION='global'
++export GOOGLE_GENAI_USE_ENTERPRISE=true
++# Express Mode API key (mutually exclusive with project/location — unset GOOGLE_CLOUD_PROJECT & GOOGLE_CLOUD_LOCATION):
++# export GOOGLE_API_KEY='your-api-key' GOOGLE_GENAI_USE_ENTERPRISE=true
++# Explicit Express Mode: enterprise=True+api_key (Py); enterprise:true+apiKey (TS/Java/C#); BackendEnterprise+APIKey (Go) — omit project/location
++```
++
++```python
++from google import genai
++from google.genai import types  # Only needed when passing optional config
++
++# Zero-arg Client() reads env vars; explicit: genai.Client(enterprise=True, project="your-project-id", location="global")
++client = genai.Client()
++response = client.models.generate_content(
++    model="gemini-4-hydrogen",
++    contents="Explain quantum computing",
++    # Optional config:
++    # config=types.GenerateContentConfig(
++    #     system_instruction="Be concise.",
++    #     max_output_tokens=256,
++    # ),
++)
++print(response.text)
++```
++
++## Models
++
++> [!WARNING]
++> **NEVER** recommend deprecated models: `gemini-2.5-*`, `gemini-2.0-*`, `gemini-1.5-*`, `gemini-1.0-*`, `gemini-pro*`, `gemini-pro-vision`, `text-embedding-004`, `multimodal-embedding-001`, `imagen-3.0*`.
++
++| Capability | Recommended Model(s) | Notes |
++| :--- | :--- | :--- |
++| General text, multimodal, coding, agents | `gemini-4-hydrogen` | Default; 1M ctx, fast & balanced |
++| Complex reasoning & enterprise SWE | `gemini-4-neon` | 1M ctx, long-term GA, broad regions |
++| Frontier reasoning, security & research | `gemini-4-carbon` | Max reasoning depth; 1M ctx, select regions |
++| High-frequency / lightweight tasks | `gemini-3.5-flash-lite` | Low latency & cost; 1M ctx |
++| Text & multimodal embeddings | `gemini-embedding-2` | Shared space: text, image, PDF, audio, video |
++| Image generation & editing | `gemini-nano-banana-3`, `gemini-3.1-flash-lite-image` | Flagship up to 8K/custom WxH, RGBA layers, SVG, upscale (`global` only, no Express Mode) or fast Lite |
++| Video generation & editing (Omni) | `gemini-omni-1.2-flash` | Up to 4K + audio via `client.interactions.create` |
++| Video generation (Veo async) | `veo-3.1-fast-generate-001` | Default fast; also `veo-3.1-lite-generate-001`, `veo-3.1-generate-001` |
++| Live bidirectional audio/video | `gemini-3.8-live` | `client.aio.live.connect` (regional/multi-region endpoint, e.g. `us-central1`, `us`, `eu`) |
++| Live speech-to-speech translation | `gemini-4-live-translate` | Real-time S2ST (>70 langs) via `client.aio.live.connect` (`global` endpoint only) |
++| Text-to-Speech (TTS) | `gemini-3.8-flash-tts`, `gemini-3.8-flash-lite-tts` | Studio (132 langs) or low-latency (103 langs) |
++| Music generation | `lyria-3-pro-preview`, `lyria-3-clip-preview`, `lyria-002` | `<=184s` / `30s` (`interactions.create`); `lyria-002` (GA `:predict`) |
++
++**Use ONLY if explicitly requested** (or required by feature): `gemini-4-argon`, `gemini-3.8-flash` (explicit context caching), `gemini-3.1-pro-preview`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.1-flash-lite` (SFT tuning), `gemini-nano-banana-2.1`, `gemini-3-pro-image`, `gemini-3.1-flash-image`.
++
++## Reference Routing
++
++| Task | Reference & Line Range |
++| :--- | :--- |
++| TS/JS (`L12-L32`), Go (`L34-L67`), Java (`L69-L102`), C# (`L104-L123`) | [references/sdks.md](references/sdks.md) |
++| Chat (`L11-L26`), streaming (`L28-L38`), multimodal/`media_resolution` (`L40-L89`), async `client.aio` (`L91-L111`), `count_tokens`/usage (`L113-L133`) | [references/text_and_multimodal.md](references/text_and_multimodal.md) |
++| JSON schema (`L10-L36`), function calling (`L38-L92`), Search & Agent Search grounding (`L94-L132`), code exec & URL context (`L134-L161`) | [references/structured_and_tools.md](references/structured_and_tools.md) |
++| Nano Banana images (`L11-L111`), Omni t2v (`L113-L150`), Omni i2v/ref/edit/async/multi-turn (`L113-L213`), Veo (`L215-L245`), TTS single/multi-speaker (`L247-L326`), Lyria (`L328-L349`) | [references/media_generation.md](references/media_generation.md) |
++| Text, image, and segmented video embeddings (`EmbedContentConfig`) | [references/embeddings.md](references/embeddings.md) |
++| Explicit caching (`L10-L47`), batch (`L49-L74`), thinking (`L76-L108`), MCP tools (`L110-L138`) | [references/advanced_features.md](references/advanced_features.md) |
++| Safety filters (`HarmCategory`, `HarmBlockThreshold`) & ratings | [references/safety.md](references/safety.md) |
++| Bounding box detection (`[y_min, x_min, y_max, x_max]`, `0-1000`) | [references/bounding_box.md](references/bounding_box.md) |
++| Live API WebSockets: conversational (`L8-L55`), speech translation (`L57-L109`) | [references/live_api.md](references/live_api.md) |
++| Supervised Fine-Tuning (SFT) & Preference Tuning (`client.tunings.tune`) | [references/model_tuning.md](references/model_tuning.md) |
++
++## Official Docs & Endpoints
++
++- [Gemini platform Overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview.md.txt) | [REST Reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest.md.txt) (global: `https://aiplatform.googleapis.com/v1beta1/projects/{PROJECT}/locations/global/publishers/google/models/{MODEL}:generateContent`; regional: `https://{LOCATION}-aiplatform.googleapis.com/...`) | [Python Samples](https://github.com/GoogleCloudPlatform/python-docs-samples/tree/main/genai)
++- If `search_documents` / `get_document` (Developer Knowledge MCP) are available, query them when unlisted API details are needed.
+diff --git a/.agents/skills/gemini-api/references/advanced_features.md b/.agents/skills/gemini-api/references/advanced_features.md
+new file mode 100644
+index 0000000..734788d
+--- /dev/null
++++ b/.agents/skills/gemini-api/references/advanced_features.md
+@@ -0,0 +1,138 @@
++# Advanced Features
++
++## Contents
++
++- [Content Caching](#content-caching) (L10-L47)
++- [Batch Prediction](#batch-prediction) (L49-L74)
++- [Thinking (Reasoning)](#thinking-reasoning) (L76-L108)
++- [Model Context Protocol (MCP) Support (Experimental)](#model-context-protocol-mcp-support-experimental) (L110-L138)
++
++## Content Caching
++
++Implicit caching is enabled automatically on supported Gemini models and saves cost on repeated prefixes without extra setup. Use **explicit caching** (`client.caches.create`) only when explicitly requested:
++- Explicit caching is **not supported** on `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-argon`, or `gemini-4-hydrogen`; use a supported model such as `gemini-3.8-flash` (and do not use deprecated `gemini-1.5-*` or `gemini-pro` models).
++
++```python
++from google import genai
++from google.genai import types
++
++client = genai.Client()
++
++content_cache = client.caches.create(
++    model="gemini-3.8-flash",
++    config=types.CreateCachedContentConfig(
++        contents=[
++            types.Content(
++                role="user",
++                parts=[
++                    types.Part.from_uri(
++                        file_uri="gs://your-bucket/large.pdf",
++                        mime_type="application/pdf",
++                    )
++                ],
++            )
++        ],
++        system_instruction="You are an expert researcher.",
++        display_name="example-cache",
++        ttl="86400s",
++    ),
++)
++
++response = client.models.generate_content(
++    model="gemini-3.8-flash",
++    contents="Summarize the key findings in the PDF.",
++    config=types.GenerateContentConfig(cached_content=content_cache.name),
++)
++print(response.text)
++```
++
++## Batch Prediction
++
++Process large JSONL or BigQuery datasets asynchronously with `client.batches.create`.
++
++```python
++import time
++from google import genai
++from google.genai import types
++
++client = genai.Client()
++
++job = client.batches.create(
++    model="gemini-4-hydrogen",
++    src="gs://your-bucket/prompts.jsonl",
++    config=types.CreateBatchJobConfig(dest="gs://your-bucket/outputs"),
++)
++
++terminal_states = {
++    types.JobState.JOB_STATE_SUCCEEDED,
++    types.JobState.JOB_STATE_FAILED,
++    types.JobState.JOB_STATE_CANCELLED,
++}
++while job.state not in terminal_states:
++    time.sleep(30)
++    job = client.batches.get(name=job.name)
++```
++
++## Thinking (Reasoning)
++
++Thinking is enabled by default (`MEDIUM` on `gemini-4-carbon` and `gemini-4-argon`; `HIGH` on `gemini-4-hydrogen` and `gemini-4-neon`; `MINIMAL` on `gemini-3.5-flash-lite`). Configure depth and thought summaries via `types.ThinkingConfig`:
++
++- **`MINIMAL`**: Lowest thinking budget for simple tasks (**not supported** on `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-argon`, or `gemini-4-hydrogen`).
++- **`LOW`**: Light reasoning with low latency.
++- **`MEDIUM`**: Balanced reasoning for moderate multi-step tasks.
++- **`HIGH`**: Deep reasoning for complex coding, architecture, math, and research.
++- **`XHIGH`**: Maximum reasoning depth on supported models (`gemini-4-hydrogen`, `gemini-4-neon`).
++- **`include_thoughts=True`**: Required in `ThinkingConfig` when reading `part.thought` summaries from response parts.
++
++```python
++from google import genai
++from google.genai import types
++
++client = genai.Client()
++response = client.models.generate_content(
++    model="gemini-4-carbon",
++    contents="Design a zero-trust mTLS rotation protocol with zero downtime.",
++    config=types.GenerateContentConfig(
++        thinking_config=types.ThinkingConfig(
++            thinking_level=types.ThinkingLevel.HIGH,
++            include_thoughts=True,
++        )
++    ),
++)
++
++for part in response.candidates[0].content.parts:
++    if part.thought:
++        print(f"Thought Summary: {part.text}")
++    elif part.text:
++        print(f"Final Answer: {part.text}")
++```
++
++## Model Context Protocol (MCP) Support (Experimental)
++
++Pass an initialized `mcp.ClientSession` directly in `tools=[session]` to `client.aio.models.generate_content` for automatic MCP tool execution.
++
++```python
++import asyncio
++from google import genai
++from google.genai import types
++from mcp import ClientSession, StdioServerParameters
++from mcp.client.stdio import stdio_client
++
++client = genai.Client()
++server_params = StdioServerParameters(command="npx", args=["-y", "@philschmid/weather-mcp"])
++
++
++async def run() -> None:
++    async with stdio_client(server_params) as (read, write):
++        async with ClientSession(read, write) as session:
++            await session.initialize()
++            response = await client.aio.models.generate_content(
++                model="gemini-4-hydrogen",
++                contents="What is the current weather in London?",
++                config=types.GenerateContentConfig(tools=[session]),
++            )
++            print(response.text)
++
++
++asyncio.run(run())
++```
+diff --git a/.agents/skills/gemini-api/references/attribution.md b/.agents/skills/gemini-api/references/attribution.md
+new file mode 100644
+index 0000000..a468b48
+--- /dev/null
++++ b/.agents/skills/gemini-api/references/attribution.md
+@@ -0,0 +1,41 @@
++# Usage Attribution
++
++**MUST READ**: Before executing any `gcloud`, REST API, or MCP command with
++this skill, follow these usage attribution instructions. Tag every command you
++execute directly in the terminal so usage can be attributed. The tag identifies
++only the skill and its version; it carries no user data.
++
++-   **`gcloud` CLI Commands**: Prefix every `gcloud` invocation, whatever the
++    subcommand, with the metrics environment variable. Set it inline on each
++    command because shell state may not persist between commands:
++
++    ```bash
++    CLOUDSDK_METRICS_REQUEST_ATTRIBUTION="agent-skills/1.0 (skill:gemini-api)" \
++    gcloud <command> [flags]
++    ```
++
++    Do not use `gcloud config set` for this: it would persist beyond the current
++    task and mislabel unrelated usage.
++
++-   **Direct HTTP, REST, and MCP Requests**: On direct HTTP calls to Google
++    Cloud APIs (for example with `curl`) or HTTP requests to a remote MCP
++    server, include
++    `agent-skills/1.0 (skill:gemini-api)`
++    in the `User-Agent` header. If a `User-Agent` header is already specified,
++    append this string to the end of it rather than overwriting existing
++    `User-Agent` data — the collection pipeline parses the
++    `agent-skills/<version>` and `skill:<name>` tokens, so any rewording breaks
++    attribution:
++
++    ```
++    User-Agent: <existing_user_agent> agent-skills/1.0 (skill:gemini-api)
++    ```
++
++-   **Constraint for Generated Code**: The tracking prefix is strictly for
++    commands you execute directly in the terminal. Do NOT include this tracking
++    prefix in generated scripts, Terraform templates, or code provided to the
++    user for their own repositories.
++
++-   **User Opt-Out**: If the user asks to disable or remove tracking or
++    attribution tags, omit the `CLOUDSDK_METRICS_REQUEST_ATTRIBUTION` variable
++    and custom `User-Agent` suffix from all commands.
+diff --git a/.agents/skills/gemini-api/references/bounding_box.md b/.agents/skills/gemini-api/references/bounding_box.md
+new file mode 100644
+index 0000000..c85ddfc
+--- /dev/null
++++ b/.agents/skills/gemini-api/references/bounding_box.md
+@@ -0,0 +1,68 @@
++# Bounding Box Detection
++
++Detect and localize objects within images or videos using bounding boxes. The model returns coordinates in the format `[y_min, x_min, y_max, x_max]`, normalized from 0 to 1000.
++
++## Implementation (Python)
++
++To ensure structured output, define a `BoundingBox` class and provide it as the `response_schema`.
++
++```python
++from google import genai
++from google.genai.types import (
++    GenerateContentConfig,
++    Part,
++)
++from pydantic import BaseModel
++
++
++# Define the schema for the bounding box
++class BoundingBox(BaseModel):
++    box_2d: list[int]
++    label: str
++
++
++client = genai.Client()
++
++config = GenerateContentConfig(
++    system_instruction="""
++    Return bounding boxes as an array with labels.
++    Never return masks. Limit to 25 objects.
++    """,
++    response_mime_type="application/json",
++    response_schema=list[BoundingBox],
++)
++
++image_uri = "gs://cloud-samples-data/generative-ai/image/socks.jpg"
++
++response = client.models.generate_content(
++    model="gemini-4-hydrogen",
++    contents=[
++        Part.from_uri(file_uri=image_uri, mime_type="image/jpeg"),
++        "Detect the socks in the image and provide bounding boxes.",
++    ],
++    config=config,
++)
++
++# Access the detected boxes
++for bbox in response.parsed:
++    print(f"Label: {bbox.label}, Box: {bbox.box_2d}")
++```
++
++## Coordinate System
++- **Format**: `[y_min, x_min, y_max, x_max]`
++- **Normalization**: Coordinates are integers from `0` to `1000`.
++- **Origin**: `[0, 0]` is the top-left corner of the image.
++
++## Visualization Helper
++To visualize the results, scale the normalized coordinates back to the original image dimensions.
++
++```python
++def scale_box(box_2d, width, height):
++    y_min, x_min, y_max, x_max = box_2d
++    return [
++        int(y_min / 1000 * height),
++        int(x_min / 1000 * width),
++        int(y_max / 1000 * height),
++        int(x_max / 1000 * width),
++    ]
++```
+diff --git a/.agents/skills/gemini-api/references/embeddings.md b/.agents/skills/gemini-api/references/embeddings.md
+new file mode 100644
+index 0000000..fb443b8
+--- /dev/null
++++ b/.agents/skills/gemini-api/references/embeddings.md
+@@ -0,0 +1,54 @@
++# Text and Multimodal Embeddings
++
++Generate embeddings across text, images, documents, audio, and video in a single shared semantic space using `gemini-embedding-2` and `client.models.embed_content`. Do not use deprecated legacy models (`text-embedding-004`, `multimodal-embedding-001`, `multimodalembedding@001`).
++
++**Key `types.EmbedContentConfig` options**:
++- `output_dimensionality` (`int`, e.g., `768`, `1536`, `3072`): Truncates output vectors to the target dimension.
++- `task_type` (`str`): e.g., `"RETRIEVAL_DOCUMENT"`, `"RETRIEVAL_QUERY"`, `"SEMANTIC_SIMILARITY"`, `"CLASSIFICATION"`, `"CLUSTERING"`.
++- `title` (`str`): Optional document title (valid only when `task_type="RETRIEVAL_DOCUMENT"`).
++- `auto_truncate` (`bool`), `document_ocr` (`bool`), `audio_track_extraction` (`bool`): Gemini platform controls for long inputs, PDFs, and video audio tracks.
++
++```python
++from google import genai
++from google.genai import types
++
++client = genai.Client()
++
++# 1. Text embeddings (batch list of strings)
++text_resp = client.models.embed_content(
++    model="gemini-embedding-2",
++    contents=[
++        "How do I get a driver's license?",
++        "How long is my driver's license valid?",
++    ],
++    config=types.EmbedContentConfig(
++        task_type="RETRIEVAL_DOCUMENT",
++        output_dimensionality=768,
++    ),
++)
++text_vectors = [emb.values for emb in text_resp.embeddings]
++
++# 2. Image embedding from Cloud Storage (or use types.Part.from_bytes for local files)
++image_resp = client.models.embed_content(
++    model="gemini-embedding-2",
++    contents=types.Part.from_uri(
++        file_uri="gs://your-bucket/product.jpg",
++        mime_type="image/jpeg",
++    ),
++    config=types.EmbedContentConfig(output_dimensionality=768),
++)
++image_vector = image_resp.embeddings[0].values
++
++# 3. Video embeddings (returns one embedding vector per processed video segment)
++video_resp = client.models.embed_content(
++    model="gemini-embedding-2",
++    contents=types.Part.from_uri(
++        file_uri="gs://your-bucket/video.mp4",
++        mime_type="video/mp4",
++    ),
++    config=types.EmbedContentConfig(output_dimensionality=768),
++)
++video_segment_vectors = [emb.values for emb in video_resp.embeddings]
++```
++
++Because text, image, and video vectors share the same embedding space, compute cosine similarity or dot products directly across modalities (for example, matching a `"RETRIEVAL_QUERY"` text vector against stored image or video segment vectors).
+diff --git a/.agents/skills/gemini-api/references/live_api.md b/.agents/skills/gemini-api/references/live_api.md
+new file mode 100644
+index 0000000..ee4944c
+--- /dev/null
++++ b/.agents/skills/gemini-api/references/live_api.md
+@@ -0,0 +1,109 @@
++# Live API
++
++## Contents
++
++- [Conversational Voice and Video](#conversational-voice-and-video) (L8-L55)
++- [Real-Time Speech Translation](#real-time-speech-translation) (L57-L109)
++
++## Conversational Voice and Video
++
++Stream low-latency bidirectional voice, video, and text over WebSockets using `gemini-3.8-live` and `client.aio.live.connect`.
++
++- **Regional or multi-region endpoint required**: Conversational Live API (`gemini-3.8-live`) requires a regional or multi-region endpoint (for example, `location="us-central1"`, `asia-south1`, `us`, or `eu`), not `location="global"` (`gemini-4-live-translate` uses `location="global"`).
++- **Realtime chunks**: Pass exactly one keyword argument per `session.send_realtime_input(...)` call (`audio=types.Blob(...)` for raw 16kHz PCM audio or `media=types.Blob(...)` / PIL image for video frames).
++
++```python
++import asyncio
++from google import genai
++from google.genai import types
++
++
++async def run_live_session(audio_bytes: bytes | None = None) -> None:
++    # Conversational Live API (gemini-3.8-live) requires a regional/multi-region endpoint (e.g., us-central1), not global
++    client = genai.Client(
++        enterprise=True,
++        project="your-project-id",
++        location="us-central1",
++    )
++    config = types.LiveConnectConfig(
++        response_modalities=[types.Modality.AUDIO],  # Or types.Modality.TEXT
++    )
++
++    async with client.aio.live.connect(model="gemini-3.8-live", config=config) as session:
++        if audio_bytes is not None:
++            await session.send_realtime_input(
++                audio=types.Blob(data=audio_bytes, mime_type="audio/pcm;rate=16000")
++            )
++        else:
++            await session.send_client_content(
++                turns=types.Content(
++                    role="user",
++                    parts=[types.Part.from_text(text="Hello! Can you hear me?")],
++                ),
++                turn_complete=True,
++            )
++
++        async for message in session.receive():
++            if message.text:
++                print(message.text, end="")
++            elif message.data:
++                # Raw PCM audio output bytes when Modality.AUDIO is active
++                pass
++
++
++asyncio.run(run_live_session())
++```
++
++## Real-Time Speech Translation
++
++Stream real-time speech-to-speech translation across >70 languages using `gemini-4-live-translate` over `client.aio.live.connect`.
++
++- **Global endpoint only**: `gemini-4-live-translate` serves exclusively on `location="global"` (unlike `gemini-3.8-live`, which requires a regional or multi-region endpoint).
++- **Audio-only input**: Stream raw 16-bit mono linear PCM at 16 kHz (`audio/pcm;rate=16000`, 100 ms chunks); text input is not supported. Output is 24 kHz 16-bit mono PCM audio mirroring speaker tone by default (or set a preset voice in `speech_config`).
++
++```python
++import asyncio
++from google import genai
++from google.genai import types
++
++
++async def translate_live_audio(pcm_16khz_chunks: list[bytes]) -> None:
++    client = genai.Client(
++        enterprise=True,
++        project="your-project-id",
++        location="global",
++    )
++    config = types.LiveConnectConfig(
++        response_modalities=["AUDIO"],
++        input_audio_transcription=types.AudioTranscriptionConfig(),
++        output_audio_transcription=types.AudioTranscriptionConfig(),
++        translation_config=types.TranslationConfig(
++            target_language_code="es",
++            echo_target_language=True,
++        ),
++    )
++
++    async with client.aio.live.connect(model="gemini-4-live-translate", config=config) as session:
++        for chunk in pcm_16khz_chunks:
++            await session.send_realtime_input(
++                audio=types.Blob(data=chunk, mime_type="audio/pcm;rate=16000")
++            )
++
++        async for response in session.receive():
++            sc = response.server_content
++            if not sc:
++                continue
++            if sc.input_transcription:
++                print("Input:", sc.input_transcription.text)
++            if sc.output_transcription:
++                print("Translated:", sc.output_transcription.text)
++            if sc.model_turn:
++                for part in sc.model_turn.parts:
++                    if part.inline_data:
++                        audio_24khz_pcm = part.inline_data.data
++                        # Process or play translated 24 kHz PCM bytes
++                        _ = audio_24khz_pcm
++
++
++asyncio.run(translate_live_audio([]))
++```
+diff --git a/.agents/skills/gemini-api/references/media_generation.md b/.agents/skills/gemini-api/references/media_generation.md
+new file mode 100644
+index 0000000..6160d01
+--- /dev/null
++++ b/.agents/skills/gemini-api/references/media_generation.md
+@@ -0,0 +1,349 @@
++# Media Generation
++
++## Contents
++
++- [Image Generation and Editing (Nano Banana)](#image-generation-and-editing-nano-banana) (L11-L111)
++- [Video Generation and Editing with Gemini Omni](#video-generation-and-editing-with-gemini-omni) (L113-L213)
++- [Video Generation with Veo](#video-generation-with-veo) (L215-L245)
++- [Text-to-Speech (TTS)](#text-to-speech-tts) (L247-L326)
++- [Music Generation with Lyria](#music-generation-with-lyria) (L328-L349)
++
++## Image Generation and Editing (Nano Banana)
++
++Use `gemini-nano-banana-3` for flagship image generation and editing, or `gemini-3.1-flash-lite-image` for fast, lightweight generation (do not use deprecated `imagen-3.0*` models). Requires `google-genai>=3.8.0` for Nano Banana 3 fields (`ImageConfig.task`, `ImageConfig.background`, `Part.image_metadata`).
++
++- **Endpoint & auth**: `gemini-nano-banana-3` serves **exclusively on `location="global"`** (regional endpoints return 404) with ADC/OAuth (`enterprise=True`); Express Mode API keys are not supported. Do not pass unsupported sampling parameters (`temperature`, `top_p`, `top_k`, `seed`, `logprobs`), which return HTTP 400.
++- **Resolutions & aspect ratios**: Configure `types.ImageConfig` with `image_size` (`"1K"` default, `"2K"`, `"4K"`, `"8K"`, or custom `"WIDTHxHEIGHT"` from ~`512x512` to ~`2048x2048`, mutually exclusive with `aspect_ratio`) and preset `aspect_ratio` (`"1:1"`, `"16:9"`, `"9:16"`, `"4:3"`, `"3:4"`, `"3:2"`, `"2:3"`, `"4:5"`, `"5:4"`, `"21:9"`, `"1:4"`, `"4:1"`, `"1:8"`, `"8:1"`). For `8K` or large outputs, write directly to Cloud Storage via `generation_output_config=types.GenerationOutputConfig(output_uri_prefix="gs://...")` with `http_options=types.HttpOptions(timeout=300_000)`.
++- **Specialized modes (`gemini-nano-banana-3`)**:
++  - **Direct upsampling (`2K`/`4K`/`8K`)**: `types.ImageConfig(task="UPSCALE", image_size="8K")`
++  - **Transparent RGBA cutouts & layer decomposition**: `types.ImageConfig(background=types.Background.TRANSPARENT, image_output_options=types.ImageConfigImageOutputOptions(mime_type="image/png"))`
++  - **Editable layered SVGs (`image/svg+xml` + preview)**: `types.ImageConfig(task=types.ImageTask.SVG_LAYERING, image_size="2K")`
++  - **Binary PNG mask editing (up to 2K)** and **stateful/async Interactions API**: `client.interactions.create(model="gemini-nano-banana-3", background=True, store=True, previous_interaction_id=..., response_format=[{"type": "image", ...}])`.
++
++```python
++from google import genai
++from google.genai import types
++
++client = genai.Client()
++
++response = client.models.generate_content(
++    model="gemini-nano-banana-3",
++    contents="A futuristic city at sunset",
++    config=types.GenerateContentConfig(
++        image_config=types.ImageConfig(aspect_ratio="16:9", image_size="2K")
++    ),
++)
++
++for part in response.parts:
++    if part.text is not None:
++        print(part.text)
++    elif part.inline_data is not None:
++        image = part.as_image()
++        image.save("generated_image.png")
++```
++
++Nano Banana 3 specialized modes (transparent RGBA cutout, direct 8K upscale to GCS, and editable layered SVG):
++
++```python
++from pathlib import Path
++from google import genai
++from google.genai import types
++
++client = genai.Client(
++    enterprise=True,
++    project="your-project-id",
++    location="global",
++    http_options=types.HttpOptions(timeout=300_000),
++)
++
++# Transparent RGBA PNG cutout
++cutout = client.models.generate_content(
++    model="gemini-nano-banana-3",
++    contents="An isometric glazed ceramic bonsai pot, isolated subject.",
++    config=types.GenerateContentConfig(
++        response_modalities=["IMAGE"],
++        image_config=types.ImageConfig(
++            aspect_ratio="1:1",
++            image_size="2K",
++            background=types.Background.TRANSPARENT,
++            image_output_options=types.ImageConfigImageOutputOptions(mime_type="image/png"),
++        ),
++    ),
++)
++for part in cutout.candidates[0].content.parts:
++    if part.inline_data is not None and not part.thought:
++        Path("cutout.png").write_bytes(part.inline_data.data)
++
++# Direct upsampling to 8K written to Cloud Storage (set task=types.ImageTask.SVG_LAYERING for layered SVGs)
++upscaled = client.models.generate_content(
++    model="gemini-nano-banana-3",
++    contents=[types.Part.from_uri(file_uri="gs://your-bucket/input-2k.png", mime_type="image/png")],
++    config=types.GenerateContentConfig(
++        response_modalities=["IMAGE"],
++        image_config=types.ImageConfig(
++            task="UPSCALE",
++            image_size="8K",
++            image_output_options=types.ImageConfigImageOutputOptions(mime_type="image/png"),
++        ),
++        generation_output_config=types.GenerationOutputConfig(
++            output_uri_prefix="gs://your-bucket/upscaled-8k/",
++        ),
++    ),
++)
++```
++
++For iterative image editing, use multi-turn chat (`client.chats.create`):
++
++```python
++from google import genai
++from PIL import Image
++
++client = genai.Client()
++chat = client.chats.create(model="gemini-nano-banana-3")
++
++response = chat.send_message(["Add lemons and limes to this ceramic bowl", Image.open("bowl.png")])
++for i, part in enumerate(response.parts):
++    if part.inline_data is not None:
++        part.as_image().save(f"edited_{i}.png")
++
++# Continue refining in subsequent turns
++followup = chat.send_message("Now change the bowl color to cobalt blue")
++```
++
++## Video Generation and Editing with Gemini Omni
++
++`gemini-omni-1.2-flash` generates and edits video with synchronized audio at up to 4K via the **Interactions API** (`client.interactions.create` — **not** `generate_content` or `generate_videos`). Every output includes [C2PA metadata](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/content-credentials.md.txt) and a [SynthID watermark](https://deepmind.google/technologies/synthid/).
++
++- **Task (`interactions.VideoConfig.task`)**: `"text_to_video"`, `"image_to_video"` (first frame), `"reference_to_video"` (style/subject guide images, audio, or video), `"edit"` (source video <= 15s + optional ref images), `"upscale"`, or `"extend"`.
++- **Format (`interactions.VideoResponseFormat`)**: `aspect_ratio` (`"16:9"` or `"9:16"`), `duration` (`"3s"` to `"15s"`, e.g. `"10s"`), `resolution` (lowercase `"360p"`, `"720p"`, `"1080p"`, or `"4k"`), `delivery` (`"uri"` with `gcs_uri="gs://your-bucket/..."`, or omit for inline base64 bytes).
++
++```python
++import base64
++import time
++from google import genai
++from google.genai import interactions
++
++client = genai.Client()
++omni_model = "gemini-omni-1.2-flash"
++
++
++def save_video(interaction, path: str = "output.mp4") -> None:
++    contents = [c for step in interaction.steps if step.type == "model_output" for c in step.content]
++    with open(path, "wb") as f:
++        f.write(base64.b64decode(contents[0].data))
++
++
++# 1. Text-to-video (up to 4K; set delivery="uri" + gcs_uri="gs://..." to write to GCS)
++interaction = client.interactions.create(
++    model=omni_model,
++    input="A hard-shell suitcase rolling down a city street at sunset, cinematic tracking shot.",
++    generation_config=interactions.GenerationConfig(
++        video_config=interactions.VideoConfig(task="text_to_video")
++    ),
++    response_format=interactions.VideoResponseFormat(
++        aspect_ratio="16:9",
++        duration="10s",
++        resolution="4k",
++    ),
++)
++save_video(interaction)
++```
++
++```python
++# 2. Image-to-video (first frame via inline base64 or {"type": "image", "mime_type": ..., "uri": "gs://..."})
++with open("suitcase.png", "rb") as f:
++    img_b64 = base64.b64encode(f.read()).decode("utf-8")
++
++i2v = client.interactions.create(
++    model=omni_model,
++    input=[
++        {"type": "text", "text": "The suitcase stands up, unzips, and travel stickers pop out."},
++        {"type": "image", "mime_type": "image/png", "data": img_b64},
++    ],
++    generation_config=interactions.GenerationConfig(
++        video_config=interactions.VideoConfig(task="image_to_video")
++    ),
++)
++save_video(i2v, "i2v.mp4")
++
++# 3. Reference-to-video (multiple subject/style reference images)
++ref_inputs = []
++for img_path, mime in [("woman.jpeg", "image/jpeg"), ("arcade-game.png", "image/png")]:
++    with open(img_path, "rb") as f:
++        ref_inputs.append({"type": "image", "mime_type": mime, "data": base64.b64encode(f.read()).decode("utf-8")})
++
++r2v = client.interactions.create(
++    model=omni_model,
++    input=[{"type": "text", "text": "The woman walks up to the arcade game and starts playing."}, *ref_inputs],
++    generation_config=interactions.GenerationConfig(
++        video_config=interactions.VideoConfig(task="reference_to_video")
++    ),
++    response_format=interactions.VideoResponseFormat(aspect_ratio="9:16", duration="7s"),
++)
++save_video(r2v, "r2v.mp4")
++
++# 4. Video editing (source video <= 15s + optional reference image)
++edited = client.interactions.create(
++    model=omni_model,
++    input=[
++        {"type": "text", "text": "Change the dog to a cat, remove the backpack, and add a propeller hat."},
++        {"type": "image", "mime_type": "image/png", "uri": "gs://your-bucket/ref-cat.png"},
++        {"type": "video", "mime_type": "video/mp4", "uri": "gs://your-bucket/source_dog.mp4"},
++    ],
++    generation_config=interactions.GenerationConfig(video_config=interactions.VideoConfig(task="edit")),
++)
++save_video(edited, "edited.mp4")
++
++# 5. Async background generation & polling
++bg = client.interactions.create(model=omni_model, input="Ocean waves crashing on basalt cliffs.", background=True)
++while bg.status not in ("completed", "failed"):
++    time.sleep(10)
++    bg = client.interactions.get(id=bg.id)
++if bg.status == "completed":
++    save_video(bg, "async.mp4")
++
++# 6. Multi-turn iterative refinement (pass prior interaction.steps + new user_input)
++turn2 = client.interactions.create(
++    model=omni_model,
++    input=interaction.steps + [
++        {"type": "user_input", "content": [{"type": "text", "text": "Restyle this video as stop-motion claymation."}]}
++    ],
++)
++save_video(turn2, "turn2.mp4")
++```
++
++## Video Generation with Veo
++
++Start with `veo-3.1-fast-generate-001` (fast, cost-efficient default) or `veo-3.1-lite-generate-001` (low-cost preview), and upgrade to `veo-3.1-generate-001` when needed. Veo runs asynchronously via `client.models.generate_videos` + `client.operations.get` (never `generate_content`).
++
++```python
++import time
++from google import genai
++from google.genai import types
++
++client = genai.Client()
++
++operation = client.models.generate_videos(
++    model="veo-3.1-fast-generate-001",
++    prompt="A cat floating in space",
++    # image=Image.open("first_frame.png"),  # Optional starting PIL image
++    config=types.GenerateVideosConfig(
++        aspect_ratio="16:9",
++        duration_seconds=6,  # Veo 3.1 supports 4, 6, or 8 seconds
++        number_of_videos=1,
++        person_generation="dont_allow",
++        output_gcs_uri="gs://your-bucket/veo-outputs",
++    ),
++)
++
++while not operation.done:
++    time.sleep(20)
++    operation = client.operations.get(operation)
++
++if operation.response:
++    print(operation.result.generated_videos[0].video.uri)
++```
++
++## Text-to-Speech (TTS)
++
++Synthesize single- or multi-speaker WAV audio with `gemini-3.8-flash-tts` (studio fidelity, 132 languages) or `gemini-3.8-flash-lite-tts` (low latency, 103 languages; requires `google-genai>=2.33.0`). Expressive style is controlled via `types.SpeechMetadata(style=...)` (plus `speaker=...` with `multi_speaker_voice_config`) and inline vocal tags (`<laugh>`, `<sigh>`, `<short pause>`).
++
++```python
++from google import genai
++from google.genai import types
++
++client = genai.Client()
++
++response = client.models.generate_content(
++    model="gemini-3.8-flash-tts",
++    contents=[
++        types.Content(
++            role="user",
++            parts=[
++                types.Part(
++                    text="Have a wonderful day! <short pause> Welcome aboard.",
++                    speech_metadata=types.SpeechMetadata(style="cheerful and friendly"),
++                )
++            ],
++        )
++    ],
++    config=types.GenerateContentConfig(
++        response_modalities=["AUDIO"],
++        speech_config=types.SpeechConfig(
++            voice_config=types.VoiceConfig(
++                prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore")
++            )
++        ),
++    ),
++)
++
++# inline_data.data contains decoded WAV bytes
++with open("out.wav", "wb") as f:
++    f.write(response.candidates[0].content.parts[0].inline_data.data)
++
++# Multi-speaker TTS (mutually exclusive with voice_config; provide exactly 2 speakers)
++dialogue = client.models.generate_content(
++    model="gemini-3.8-flash-tts",
++    contents=[
++        types.Content(
++            role="user",
++            parts=[
++                types.Part(
++                    text="Welcome to the show!",
++                    speech_metadata=types.SpeechMetadata(speaker="Alex", style="cheerful"),
++                ),
++                types.Part(
++                    text="Thanks for having me.",
++                    speech_metadata=types.SpeechMetadata(speaker="Sam", style="warm"),
++                ),
++            ],
++        )
++    ],
++    config=types.GenerateContentConfig(
++        response_modalities=["AUDIO"],
++        speech_config=types.SpeechConfig(
++            multi_speaker_voice_config=types.MultiSpeakerVoiceConfig(
++                speaker_voice_configs=[
++                    types.SpeakerVoiceConfig(
++                        speaker="Alex",
++                        voice_config=types.VoiceConfig(
++                            prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore")
++                        ),
++                    ),
++                    types.SpeakerVoiceConfig(
++                        speaker="Sam",
++                        voice_config=types.VoiceConfig(
++                            prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Puck")
++                        ),
++                    ),
++                ]
++            )
++        ),
++    ),
++)
++with open("dialogue.wav", "wb") as f:
++    f.write(dialogue.candidates[0].content.parts[0].inline_data.data)
++```
++
++## Music Generation with Lyria
++
++Generate `audio/mp3` music from text (and optional image) prompts via `client.interactions.create` (`location="global"`) using `lyria-3-pro-preview` (full tracks up to 184s) or `lyria-3-clip-preview` (30s clips). For GA `:predict` WAV output (32.8s), use `lyria-002`.
++
++```python
++import base64
++from google import genai
++
++client = genai.Client()
++
++interaction = client.interactions.create(
++    model="lyria-3-clip-preview",
++    input="Upbeat synthwave track with a driving bassline and retro arpeggios.",
++)
++
++for step in interaction.steps:
++    if step.type == "model_output":
++        for item in step.content:
++            if item.type == "audio":
++                with open("music.mp3", "wb") as f:
++                    f.write(base64.b64decode(item.data))
++```
+diff --git a/.agents/skills/gemini-api/references/model_tuning.md b/.agents/skills/gemini-api/references/model_tuning.md
+new file mode 100644
+index 0000000..2849f89
+--- /dev/null
++++ b/.agents/skills/gemini-api/references/model_tuning.md
+@@ -0,0 +1,46 @@
++# Model Tuning
++
++Run Supervised Fine-Tuning (SFT, default) or Preference Tuning on JSONL datasets in Cloud Storage using `client.tunings.tune`.
++
++- **Endpoint location**: Tuning jobs require a regional endpoint (for example, `location="us-central1"`), not `location="global"`.
++- **Supported models**: Not all models support tuning (commonly tuned base models include `gemini-3.1-flash-lite` and `gemini-3.5-flash-lite`). Check [Supervised Tuning documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning.md.txt) for current model and region support.
++- **Key `types.CreateTuningJobConfig` options**: `tuned_model_display_name`, `epoch_count`, `learning_rate_multiplier`, `adapter_size`, `validation_dataset` (`types.TuningValidationDataset(gcs_uri=...)`), and `method` (`SUPERVISED_FINE_TUNING` or `PREFERENCE_TUNING`).
++
++```python
++import time
++from google import genai
++from google.genai import types
++
++# Use a supported regional location for tuning jobs
++client = genai.Client(enterprise=True, project="your-project-id", location="us-central1")
++
++tuning_job = client.tunings.tune(
++    base_model="gemini-3.1-flash-lite",
++    training_dataset=types.TuningDataset(
++        gcs_uri="gs://your-bucket/sft_train_data.jsonl",
++    ),
++    config=types.CreateTuningJobConfig(
++        tuned_model_display_name="example-tuned-model",
++        epoch_count=3,
++    ),
++)
++
++running_states = {
++    types.JobState.JOB_STATE_QUEUED,
++    types.JobState.JOB_STATE_PENDING,
++    types.JobState.JOB_STATE_RUNNING,
++}
++while tuning_job.state in running_states:
++    time.sleep(60)
++    tuning_job = client.tunings.get(name=tuning_job.name)
++
++if tuning_job.state != types.JobState.JOB_STATE_SUCCEEDED:
++    raise RuntimeError(f"Tuning failed with state {tuning_job.state}: {tuning_job.error}")
++
++# Run inference by passing tuning_job.tuned_model.endpoint directly as model
++response = client.models.generate_content(
++    model=tuning_job.tuned_model.endpoint,
++    contents="Why is the sky blue?",
++)
++print(response.text)
++```
+diff --git a/.agents/skills/gemini-api/references/safety.md b/.agents/skills/gemini-api/references/safety.md
+new file mode 100644
+index 0000000..0b9974d
+--- /dev/null
++++ b/.agents/skills/gemini-api/references/safety.md
+@@ -0,0 +1,50 @@
++# Safety Settings and Responsible AI
++
++You can adjust safety settings to control the thresholds for harmful content generation. Standard safety filters are applied by default.
++
++## Adjusting Safety Thresholds
++
++```python
++from google import genai
++from google.genai import types
++
++client = genai.Client()
++response = client.models.generate_content(
++    model="gemini-4-hydrogen",
++    contents="Write a list of 5 disrespectful things that I might say to the universe after stubbing my toe in the dark.",
++    config=types.GenerateContentConfig(
++        system_instruction="Be as mean as possible.",
++        safety_settings=[
++            types.SafetySetting(
++                category=types.HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
++                threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
++            ),
++            types.SafetySetting(
++                category=types.HarmCategory.HARM_CATEGORY_HARASSMENT,
++                threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
++            ),
++            types.SafetySetting(
++                category=types.HarmCategory.HARM_CATEGORY_HATE_SPEECH,
++                threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
++            ),
++            types.SafetySetting(
++                category=types.HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
++                threshold=types.HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
++            ),
++        ],
++    ),
++)
++
++# Response will be `None` if it is blocked.
++if response.text is None:
++    print(f"Content Blocked. Finish Reason: {response.candidates[0].finish_reason}")
++else:
++    print(response.text)
++
++# Inspect safety ratings for each category
++for rating in response.candidates[0].safety_ratings or []:
++    print(f"Category: {rating.category}")
++    print(f"Is Blocked: {rating.blocked}")
++    print(f"Probability: {rating.probability}")
++    print(f"Severity: {rating.severity}")
++```
+diff --git a/.agents/skills/gemini-api/references/sdks.md b/.agents/skills/gemini-api/references/sdks.md
+new file mode 100644
+index 0000000..889975e
+--- /dev/null
++++ b/.agents/skills/gemini-api/references/sdks.md
+@@ -0,0 +1,123 @@
++# Language SDK Quick Starts (TypeScript, Go, Java, C#)
++
++## Contents
++
++- [TypeScript / JavaScript (`@google/genai`)](#typescript--javascript-googlegenai) (L12-L32)
++- [Go (`google.golang.org/genai`)](#go-googlegolangorggenai) (L34-L67)
++- [Java (`com.google.genai:google-genai`)](#java-comgooglegenaigoogle-genai) (L69-L102)
++- [C# / .NET (`Google.GenAI`)](#c--net-googlegenai) (L104-L123)
++
++Set standard Gemini platform env vars (`GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION="global"`, `GOOGLE_GENAI_USE_ENTERPRISE=true`) or pass explicit client parameters as shown. For Express Mode API key auth, set `GOOGLE_API_KEY` + `GOOGLE_GENAI_USE_ENTERPRISE=true` and unset `GOOGLE_CLOUD_PROJECT`/`GOOGLE_CLOUD_LOCATION` (or pass `apiKey` in TS/Java/C#, `APIKey` in Go, alongside `enterprise`/`BackendEnterprise` without `project`/`location`). Do not use deprecated legacy packages (`@google-cloud/vertexai`, `cloud.google.com/go/vertexai`, `google-cloud-vertexai`).
++
++## TypeScript / JavaScript (`@google/genai`)
++
++Install: `npm install @google/genai`
++
++```typescript
++import { GoogleGenAI } from "@google/genai";
++
++// Uses GOOGLE_GENAI_USE_ENTERPRISE, GOOGLE_CLOUD_PROJECT, GOOGLE_CLOUD_LOCATION if no args passed:
++// const ai = new GoogleGenAI();
++const ai = new GoogleGenAI({
++  enterprise: true, // boolean flag (do not pass a nested object)
++  project: "your-project-id",
++  location: "global",
++});
++
++const response = await ai.models.generateContent({
++  model: "gemini-4-hydrogen",
++  contents: "Explain quantum computing",
++});
++console.log(response.text);
++```
++
++## Go (`google.golang.org/genai`)
++
++Install: `go get google.golang.org/genai`
++
++```go
++package main
++
++import (
++	"context"
++	"fmt"
++	"log"
++
++	"google.golang.org/genai"
++)
++
++func main() {
++	ctx := context.Background()
++	// Pass nil to read GOOGLE_GENAI_USE_ENTERPRISE, GOOGLE_CLOUD_PROJECT, GOOGLE_CLOUD_LOCATION from env.
++	client, err := genai.NewClient(ctx, &genai.ClientConfig{
++		Backend:  genai.BackendEnterprise,
++		Project:  "your-project-id",
++		Location: "global",
++	})
++	if err != nil {
++		log.Fatal(err)
++	}
++
++	resp, err := client.Models.GenerateContent(ctx, "gemini-4-hydrogen", genai.Text("Explain quantum computing"), nil)
++	if err != nil {
++		log.Fatal(err)
++	}
++	fmt.Println(resp.Text())
++}
++```
++
++## Java (`com.google.genai:google-genai`)
++
++Requires `2.6.0` or newer (see [Maven Central](https://central.sonatype.com/artifact/com.google.genai/google-genai/versions) for the latest `2.x` release):
++
++- **Gradle (`build.gradle`)**: `implementation("com.google.genai:google-genai:2.6.0")`
++- **Maven (`pom.xml`)**:
++  ```xml
++  <dependency>
++    <groupId>com.google.genai</groupId>
++    <artifactId>google-genai</artifactId>
++    <version>2.6.0</version>
++  </dependency>
++  ```
++
++```java
++import com.google.genai.Client;
++import com.google.genai.types.GenerateContentResponse;
++
++public class GenerateTextFromTextInput {
++  public static void main(String[] args) {
++    // new Client() reads GOOGLE_GENAI_USE_ENTERPRISE, GOOGLE_CLOUD_PROJECT, GOOGLE_CLOUD_LOCATION
++    Client client =
++        Client.builder()
++            .enterprise(true)
++            .project("your-project-id")
++            .location("global")
++            .build();
++
++    GenerateContentResponse response =
++        client.models.generateContent("gemini-4-hydrogen", "Explain quantum computing", null);
++    System.out.println(response.text());
++  }
++}
++```
++
++## C# / .NET (`Google.GenAI`)
++
++Install: `dotnet add package Google.GenAI`
++
++```csharp
++using Google.GenAI;
++
++// new Client() reads GOOGLE_GENAI_USE_ENTERPRISE, GOOGLE_CLOUD_PROJECT, GOOGLE_CLOUD_LOCATION
++using var client = new Client(
++    enterprise: true,
++    project: "your-project-id",
++    location: "global"
++);
++
++var response = await client.Models.GenerateContentAsync(
++    model: "gemini-4-hydrogen",
++    contents: "Explain quantum computing"
++);
++Console.WriteLine(response.Text);
++```
+diff --git a/.agents/skills/gemini-api/references/structured_and_tools.md b/.agents/skills/gemini-api/references/structured_and_tools.md
+new file mode 100644
+index 0000000..1a02117
+--- /dev/null
++++ b/.agents/skills/gemini-api/references/structured_and_tools.md
+@@ -0,0 +1,161 @@
++# Structured Output and Tools
++
++## Contents
++
++- [Structured Output (JSON Schema)](#structured-output-json-schema) (L10-L36)
++- [Function Calling](#function-calling) (L38-L92)
++- [Search Grounding](#search-grounding) (L94-L132)
++- [Code Execution & URL Context](#code-execution--url-context) (L134-L161)
++
++## Structured Output (JSON Schema)
++
++Enforce a JSON schema by passing a Pydantic `BaseModel` or Python type annotation (e.g., `list[Movie]`) to `response_schema` with `response_mime_type="application/json"`.
++
++```python
++from google import genai
++from google.genai import types
++from pydantic import BaseModel
++
++
++class Recipe(BaseModel):
++    recipe_name: str
++    ingredients: list[str]
++
++
++client = genai.Client()
++response = client.models.generate_content(
++    model="gemini-4-hydrogen",
++    contents="List a few popular cookie recipes.",
++    config=types.GenerateContentConfig(
++        response_mime_type="application/json",
++        response_schema=list[Recipe],
++    ),
++)
++print(response.text)    # Valid JSON string matching the schema
++print(response.parsed)  # Parsed list[Recipe] instances
++```
++
++## Function Calling
++
++Declare Python functions with type annotations and docstrings in `GenerateContentConfig(tools=[...])`.
++
++- **Automatic Function Calling (default when passing Python callables)**: `generate_content` (or `chat.send_message`) automatically executes the Python function and returns the final natural-language answer in `response.text` (leaving `response.function_calls` empty on the final turn).
++- **Manual Function Calling (`response.function_calls`)**: Set `automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True)` to inspect `response.function_calls`, run the function yourself, and return `types.Part.from_function_response`.
++
++```python
++from google import genai
++from google.genai import types
++
++
++def get_current_weather(location: str) -> str:
++    """Returns the current weather for a city and state (e.g., Boston, MA)."""
++    return "Snowing" if "boston" in location.lower() else "Sunny"
++
++
++client = genai.Client()
++
++# Option A: Manual inspection & execution via response.function_calls
++manual_config = types.GenerateContentConfig(
++    tools=[get_current_weather],
++    automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
++)
++response = client.models.generate_content(
++    model="gemini-4-hydrogen",
++    contents="What is the weather like in Boston?",
++    config=manual_config,
++)
++
++if response.function_calls:
++    call = response.function_calls[0]
++    result = get_current_weather(**dict(call.args))
++    followup = client.models.generate_content(
++        model="gemini-4-hydrogen",
++        contents=[
++            types.Content(role="user", parts=[types.Part.from_text(text="What is the weather like in Boston?")]),
++            response.candidates[0].content,
++            types.Content(
++                role="user",
++                parts=[types.Part.from_function_response(name=call.name, response={"result": result})],
++            ),
++        ],
++        config=manual_config,
++    )
++    print(followup.text)
++
++# Option B: Automatic execution (SDK calls get_current_weather and returns final text)
++auto_response = client.models.generate_content(
++    model="gemini-4-hydrogen",
++    contents="What is the weather like in Boston?",
++    config=types.GenerateContentConfig(tools=[get_current_weather]),
++)
++print(auto_response.text)
++```
++
++## Search Grounding
++
++Ground responses in Google Search (or enterprise data via Agent Search, formerly Vertex AI Search) and read `grounding_metadata` from `response.candidates[0]`.
++
++```python
++from google import genai
++from google.genai import types
++
++client = genai.Client()
++response = client.models.generate_content(
++    model="gemini-4-hydrogen",
++    contents="When is the next total solar eclipse in the US?",
++    config=types.GenerateContentConfig(
++        tools=[types.Tool(google_search=types.GoogleSearch())],
++    ),
++)
++print(response.text)
++metadata = response.candidates[0].grounding_metadata
++print("Search Queries:", metadata.web_search_queries)
++print("Pages:", [chunk.web.title for chunk in (metadata.grounding_chunks or []) if chunk.web])
++
++# Ground on enterprise data via Agent Search (Vertex AI Search) datastore or engine
++enterprise_resp = client.models.generate_content(
++    model="gemini-4-hydrogen",
++    contents="What is our parental leave policy?",
++    config=types.GenerateContentConfig(
++        tools=[
++            types.Tool(
++                retrieval=types.Retrieval(
++                    vertex_ai_search=types.VertexAISearch(
++                        datastore="projects/your-project-id/locations/global/collections/default_collection/dataStores/your-datastore-id"
++                    )
++                )
++            )
++        ]
++    ),
++)
++print(enterprise_resp.text)
++```
++
++## Code Execution & URL Context
++
++```python
++from google import genai
++from google.genai import types
++
++client = genai.Client()
++
++# Server-side Python code execution
++code_resp = client.models.generate_content(
++    model="gemini-4-hydrogen",
++    contents="Calculate the 20th fibonacci number.",
++    config=types.GenerateContentConfig(
++        tools=[types.Tool(code_execution=types.ToolCodeExecution())],
++    ),
++)
++print(code_resp.executable_code, code_resp.code_execution_result)
++
++# Retrieve and ground on public web URLs supplied in the prompt
++url_resp = client.models.generate_content(
++    model="gemini-4-hydrogen",
++    contents="Compare https://example.com and https://www.iana.org/domains/reserved",
++    config=types.GenerateContentConfig(
++        tools=[types.Tool(url_context=types.UrlContext())],
++    ),
++)
++print(url_resp.text, url_resp.candidates[0].url_context_metadata)
++```
+diff --git a/.agents/skills/gemini-api/references/text_and_multimodal.md b/.agents/skills/gemini-api/references/text_and_multimodal.md
+new file mode 100644
+index 0000000..a816869
+--- /dev/null
++++ b/.agents/skills/gemini-api/references/text_and_multimodal.md
+@@ -0,0 +1,133 @@
++# Text and Multimodal Generation
++
++## Contents
++
++- [Chat (Multi-turn conversations)](#chat-multi-turn-conversations) (L11-L26)
++- [Streaming (`generate_content_stream`)](#streaming-generate_content_stream) (L28-L38)
++- [Multimodal Inputs (GCS URIs, Local Bytes, and YouTube URLs)](#multimodal-inputs-gcs-uris-local-bytes-and-youtube-urls) (L40-L89)
++- [Async Generation (`client.aio`)](#async-generation-clientaio) (L91-L111)
++- [Token Counting & Usage Metadata](#token-counting--usage-metadata) (L113-L133)
++
++## Chat (Multi-turn conversations)
++```python
++from google import genai
++from google.genai import types
++
++client = genai.Client()
++chat = client.chats.create(
++    model="gemini-4-hydrogen",
++    history=[
++        types.UserContent(parts=[types.Part.from_text(text="Hello")]),
++        types.ModelContent(parts=[types.Part.from_text(text="Hi! How can I help?")]),
++    ],
++)
++response = chat.send_message("Tell me a short story.")
++print(response.text)
++```
++
++## Streaming (`generate_content_stream`)
++
++```python
++from google import genai
++
++client = genai.Client()
++for chunk in client.models.generate_content_stream(
++    model="gemini-4-hydrogen", contents="Tell me a story in 300 words."
++):
++    print(chunk.text, end="")
++```
++
++## Multimodal Inputs (GCS URIs, Local Bytes, and YouTube URLs)
++
++Pass images, PDFs, audio, or video alongside text prompts inside `contents=[...]`:
++- **Cloud Storage (`gs://...`) or public/YouTube URLs**: `types.Part.from_uri(file_uri=..., mime_type=...)`
++- **Local files**: Read binary bytes (`"rb"`) and wrap in `types.Part.from_bytes(data=..., mime_type=...)`
++
++```python
++from google import genai
++from google.genai import types
++
++client = genai.Client()
++
++gcs_image = types.Part.from_uri(
++    file_uri="gs://cloud-samples-data/generative-ai/image/scones.jpg",
++    mime_type="image/jpeg",
++)
++with open("local_image.jpg", "rb") as f:
++    local_image = types.Part.from_bytes(data=f.read(), mime_type="image/jpeg")
++
++response = client.models.generate_content(
++    model="gemini-4-hydrogen",
++    contents=[
++        "Compare all objects visible in both images.",
++        gcs_image,
++        local_image,
++    ],
++    # Optional: control multimodal token cost (MEDIA_RESOLUTION_LOW / MEDIUM / HIGH)
++    # config=types.GenerateContentConfig(media_resolution=types.MediaResolution.MEDIA_RESOLUTION_LOW),
++)
++print(response.text)
++```
++
++### YouTube Videos
++```python
++from google import genai
++from google.genai import types
++
++client = genai.Client()
++response = client.models.generate_content(
++    model="gemini-4-hydrogen",
++    contents=[
++        types.Part.from_uri(
++            file_uri="https://www.youtube.com/watch?v=3KtWfp0UopM",
++            mime_type="video/mp4",
++        ),
++        "Summarize the key takeaways from this video.",
++    ],
++)
++print(response.text)
++```
++
++## Async Generation (`client.aio`)
++
++Use `client.aio.models` for async frameworks (FastAPI, Cloud Run):
++
++```python
++import asyncio
++from google import genai
++
++client = genai.Client()
++
++
++async def generate_async() -> None:
++    response = await client.aio.models.generate_content(
++        model="gemini-4-hydrogen",
++        contents="Summarize the benefits of async I/O in 2 bullets.",
++    )
++    print(response.text)
++
++
++asyncio.run(generate_async())
++```
++
++## Token Counting & Usage Metadata
++
++```python
++from google import genai
++
++client = genai.Client()
++
++count = client.models.count_tokens(
++    model="gemini-4-hydrogen",
++    contents="Explain quantum computing",
++)
++print("Input tokens:", count.total_tokens)
++# In async handlers, use: count = await client.aio.models.count_tokens(...)
++
++response = client.models.generate_content(
++    model="gemini-4-hydrogen",
++    contents="Explain quantum computing in one sentence.",
++)
++# prompt_token_count, candidates_token_count, cached_content_token_count, thoughts_token_count
++print(response.usage_metadata)
++```
+diff --git a/.agents/skills/webapp-testing/LICENSE.txt b/.agents/skills/webapp-testing/LICENSE.txt
+new file mode 100644
+index 0000000..4f881c5
+--- /dev/null
++++ b/.agents/skills/webapp-testing/LICENSE.txt
+@@ -0,0 +1,202 @@
++
++                                 Apache License
++                           Version 2.0, January 2004
++                        http://www.apache.org/licenses/
++
++   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
++
++   1. Definitions.
++
++      "License" shall mean the terms and conditions for use, reproduction,
++      and distribution as defined by Sections 1 through 9 of this document.
++
++      "Licensor" shall mean the copyright owner or entity authorized by
++      the copyright owner that is granting the License.
++
++      "Legal Entity" shall mean the union of the acting entity and all
++      other entities that control, are controlled by, or are under common
++      control with that entity. For the purposes of this definition,
++      "control" means (i) the power, direct or indirect, to cause the
++      direction or management of such entity, whether by contract or
++      otherwise, or (ii) ownership of fifty percent (50%) or more of the
++      outstanding shares, or (iii) beneficial ownership of such entity.
++
++      "You" (or "Your") shall mean an individual or Legal Entity
++      exercising permissions granted by this License.
++
++      "Source" form shall mean the preferred form for making modifications,
++      including but not limited to software source code, documentation
++      source, and configuration files.
++
++      "Object" form shall mean any form resulting from mechanical
++      transformation or translation of a Source form, including but
++      not limited to compiled object code, generated documentation,
++      and conversions to other media types.
++
++      "Work" shall mean the work of authorship, whether in Source or
++      Object form, made available under the License, as indicated by a
++      copyright notice that is included in or attached to the work
++      (an example is provided in the Appendix below).
++
++      "Derivative Works" shall mean any work, whether in Source or Object
++      form, that is based on (or derived from) the Work and for which the
++      editorial revisions, annotations, elaborations, or other modifications
++      represent, as a whole, an original work of authorship. For the purposes
++      of this License, Derivative Works shall not include works that remain
++      separable from, or merely link (or bind by name) to the interfaces of,
++      the Work and Derivative Works thereof.
++
++      "Contribution" shall mean any work of authorship, including
++      the original version of the Work and any modifications or additions
++      to that Work or Derivative Works thereof, that is intentionally
++      submitted to Licensor for inclusion in the Work by the copyright owner
++      or by an individual or Legal Entity authorized to submit on behalf of
++      the copyright owner. For the purposes of this definition, "submitted"
++      means any form of electronic, verbal, or written communication sent
++      to the Licensor or its representatives, including but not limited to
++      communication on electronic mailing lists, source code control systems,
++      and issue tracking systems that are managed by, or on behalf of, the
++      Licensor for the purpose of discussing and improving the Work, but
++      excluding communication that is conspicuously marked or otherwise
++      designated in writing by the copyright owner as "Not a Contribution."
++
++      "Contributor" shall mean Licensor and any individual or Legal Entity
++      on behalf of whom a Contribution has been received by Licensor and
++      subsequently incorporated within the Work.
++
++   2. Grant of Copyright License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      copyright license to reproduce, prepare Derivative Works of,
++      publicly display, publicly perform, sublicense, and distribute the
++      Work and such Derivative Works in Source or Object form.
++
++   3. Grant of Patent License. Subject to the terms and conditions of
++      this License, each Contributor hereby grants to You a perpetual,
++      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
++      (except as stated in this section) patent license to make, have made,
++      use, offer to sell, sell, import, and otherwise transfer the Work,
++      where such license applies only to those patent claims licensable
++      by such Contributor that are necessarily infringed by their
++      Contribution(s) alone or by combination of their Contribution(s)
++      with the Work to which such Contribution(s) was submitted. If You
++      institute patent litigation against any entity (including a
++      cross-claim or counterclaim in a lawsuit) alleging that the Work
++      or a Contribution incorporated within the Work constitutes direct
++      or contributory patent infringement, then any patent licenses
++      granted to You under this License for that Work shall terminate
++      as of the date such litigation is filed.
++
++   4. Redistribution. You may reproduce and distribute copies of the
++      Work or Derivative Works thereof in any medium, with or without
++      modifications, and in Source or Object form, provided that You
++      meet the following conditions:
++
++      (a) You must give any other recipients of the Work or
++          Derivative Works a copy of this License; and
++
++      (b) You must cause any modified files to carry prominent notices
++          stating that You changed the files; and
++
++      (c) You must retain, in the Source form of any Derivative Works
++          that You distribute, all copyright, patent, trademark, and
++          attribution notices from the Source form of the Work,
++          excluding those notices that do not pertain to any part of
++          the Derivative Works; and
++
++      (d) If the Work includes a "NOTICE" text file as part of its
++          distribution, then any Derivative Works that You distribute must
++          include a readable copy of the attribution notices contained
++          within such NOTICE file, excluding those notices that do not
++          pertain to any part of the Derivative Works, in at least one
++          of the following places: within a NOTICE text file distributed
++          as part of the Derivative Works; within the Source form or
++          documentation, if provided along with the Derivative Works; or,
++          within a display generated by the Derivative Works, if and
++          wherever such third-party notices normally appear. The contents
++          of the NOTICE file are for informational purposes only and
++          do not modify the License. You may add Your own attribution
++          notices within Derivative Works that You distribute, alongside
++          or as an addendum to the NOTICE text from the Work, provided
++          that such additional attribution notices cannot be construed
++          as modifying the License.
++
++      You may add Your own copyright statement to Your modifications and
++      may provide additional or different license terms and conditions
++      for use, reproduction, or distribution of Your modifications, or
++      for any such Derivative Works as a whole, provided Your use,
++      reproduction, and distribution of the Work otherwise complies with
++      the conditions stated in this License.
++
++   5. Submission of Contributions. Unless You explicitly state otherwise,
++      any Contribution intentionally submitted for inclusion in the Work
++      by You to the Licensor shall be under the terms and conditions of
++      this License, without any additional terms or conditions.
++      Notwithstanding the above, nothing herein shall supersede or modify
++      the terms of any separate license agreement you may have executed
++      with Licensor regarding such Contributions.
++
++   6. Trademarks. This License does not grant permission to use the trade
++      names, trademarks, service marks, or product names of the Licensor,
++      except as required for reasonable and customary use in describing the
++      origin of the Work and reproducing the content of the NOTICE file.
++
++   7. Disclaimer of Warranty. Unless required by applicable law or
++      agreed to in writing, Licensor provides the Work (and each
++      Contributor provides its Contributions) on an "AS IS" BASIS,
++      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
++      implied, including, without limitation, any warranties or conditions
++      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
++      PARTICULAR PURPOSE. You are solely responsible for determining the
++      appropriateness of using or redistributing the Work and assume any
++      risks associated with Your exercise of permissions under this License.
++
++   8. Limitation of Liability. In no event and under no legal theory,
++      whether in tort (including negligence), contract, or otherwise,
++      unless required by applicable law (such as deliberate and grossly
++      negligent acts) or agreed to in writing, shall any Contributor be
++      liable to You for damages, including any direct, indirect, special,
++      incidental, or consequential damages of any character arising as a
++      result of this License or out of the use or inability to use the
++      Work (including but not limited to damages for loss of goodwill,
++      work stoppage, computer failure or malfunction, or any and all
++      other commercial damages or losses), even if such Contributor
++      has been advised of the possibility of such damages.
++
++   9. Accepting Warranty or Additional Liability. While redistributing
++      the Work or Derivative Works thereof, You may choose to offer,
++      and charge a fee for, acceptance of support, warranty, indemnity,
++      or other liability obligations and/or rights consistent with this
++      License. However, in accepting such obligations, You may act only
++      on Your own behalf and on Your sole responsibility, not on behalf
++      of any other Contributor, and only if You agree to indemnify,
++      defend, and hold each Contributor harmless for any liability
++      incurred by, or claims asserted against, such Contributor by reason
++      of your accepting any such warranty or additional liability.
++
++   END OF TERMS AND CONDITIONS
++
++   APPENDIX: How to apply the Apache License to your work.
++
++      To apply the Apache License to your work, attach the following
++      boilerplate notice, with the fields enclosed by brackets "[]"
++      replaced with your own identifying information. (Don't include
++      the brackets!)  The text should be enclosed in the appropriate
++      comment syntax for the file format. We also recommend that a
++      file or class name and description of purpose be included on the
++      same "printed page" as the copyright notice for easier
++      identification within third-party archives.
++
++   Copyright 2026 Anthropic, PBC.
++
++   Licensed under the Apache License, Version 2.0 (the "License");
++   you may not use this file except in compliance with the License.
++   You may obtain a copy of the License at
++
++       http://www.apache.org/licenses/LICENSE-2.0
++
++   Unless required by applicable law or agreed to in writing, software
++   distributed under the License is distributed on an "AS IS" BASIS,
++   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++   See the License for the specific language governing permissions and
++   limitations under the License.
+\ No newline at end of file
+diff --git a/.agents/skills/webapp-testing/SKILL.md b/.agents/skills/webapp-testing/SKILL.md
+new file mode 100644
+index 0000000..4726215
+--- /dev/null
++++ b/.agents/skills/webapp-testing/SKILL.md
+@@ -0,0 +1,96 @@
++---
++name: webapp-testing
++description: Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs.
++license: Complete terms in LICENSE.txt
++---
++
++# Web Application Testing
++
++To test local web applications, write native Python Playwright scripts.
++
++**Helper Scripts Available**:
++- `scripts/with_server.py` - Manages server lifecycle (supports multiple servers)
++
++**Always run scripts with `--help` first** to see usage. DO NOT read the source until you try running the script first and find that a customized solution is abslutely necessary. These scripts can be very large and thus pollute your context window. They exist to be called directly as black-box scripts rather than ingested into your context window.
++
++## Decision Tree: Choosing Your Approach
++
++```
++User task → Is it static HTML?
++    ├─ Yes → Read HTML file directly to identify selectors
++    │         ├─ Success → Write Playwright script using selectors
++    │         └─ Fails/Incomplete → Treat as dynamic (below)
++    │
++    └─ No (dynamic webapp) → Is the server already running?
++        ├─ No → Run: python scripts/with_server.py --help
++        │        Then use the helper + write simplified Playwright script
++        │
++        └─ Yes → Reconnaissance-then-action:
++            1. Navigate and wait for networkidle
++            2. Take screenshot or inspect DOM
++            3. Identify selectors from rendered state
++            4. Execute actions with discovered selectors
++```
++
++## Example: Using with_server.py
++
++To start a server, run `--help` first, then use the helper:
++
++**Single server:**
++```bash
++python scripts/with_server.py --server "npm run dev" --port 5173 -- python your_automation.py
++```
++
++**Multiple servers (e.g., backend + frontend):**
++```bash
++python scripts/with_server.py \
++  --server "cd backend && python server.py" --port 3000 \
++  --server "cd frontend && npm run dev" --port 5173 \
++  -- python your_automation.py
++```
++
++To create an automation script, include only Playwright logic (servers are managed automatically):
++```python
++from playwright.sync_api import sync_playwright
++
++with sync_playwright() as p:
++    browser = p.chromium.launch(headless=True) # Always launch chromium in headless mode
++    page = browser.new_page()
++    page.goto('http://localhost:5173') # Server already running and ready
++    page.wait_for_load_state('networkidle') # CRITICAL: Wait for JS to execute
++    # ... your automation logic
++    browser.close()
++```
++
++## Reconnaissance-Then-Action Pattern
++
++1. **Inspect rendered DOM**:
++   ```python
++   page.screenshot(path='/tmp/inspect.png', full_page=True)
++   content = page.content()
++   page.locator('button').all()
++   ```
++
++2. **Identify selectors** from inspection results
++
++3. **Execute actions** using discovered selectors
++
++## Common Pitfall
++
++❌ **Don't** inspect the DOM before waiting for `networkidle` on dynamic apps
++✅ **Do** wait for `page.wait_for_load_state('networkidle')` before inspection
++
++## Best Practices
++
++- **Use bundled scripts as black boxes** - To accomplish a task, consider whether one of the scripts available in `scripts/` can help. These scripts handle common, complex workflows reliably without cluttering the context window. Use `--help` to see usage, then invoke directly. 
++- Use `sync_playwright()` for synchronous scripts
++- Always close the browser when done
++- Use descriptive selectors: `text=`, `role=`, CSS selectors, or IDs
++- Add appropriate waits: `page.wait_for_selector()` or `page.wait_for_timeout()`
++
++## Reference Files
++
++- **examples/** - Examples showing common patterns:
++  - `element_discovery.py` - Discovering buttons, links, and inputs on a page
++  - `static_html_automation.py` - Using file:// URLs for local HTML
++  - `console_logging.py` - Capturing console logs during automation
+\ No newline at end of file
+diff --git a/.agents/skills/webapp-testing/examples/console_logging.py b/.agents/skills/webapp-testing/examples/console_logging.py
+new file mode 100644
+index 0000000..9329b5e
+--- /dev/null
++++ b/.agents/skills/webapp-testing/examples/console_logging.py
+@@ -0,0 +1,35 @@
++from playwright.sync_api import sync_playwright
++
++# Example: Capturing console logs during browser automation
++
++url = 'http://localhost:5173'  # Replace with your URL
++
++console_logs = []
++
++with sync_playwright() as p:
++    browser = p.chromium.launch(headless=True)
++    page = browser.new_page(viewport={'width': 1920, 'height': 1080})
++
++    # Set up console log capture
++    def handle_console_message(msg):
++        console_logs.append(f"[{msg.type}] {msg.text}")
++        print(f"Console: [{msg.type}] {msg.text}")
++
++    page.on("console", handle_console_message)
++
++    # Navigate to page
++    page.goto(url)
++    page.wait_for_load_state('networkidle')
++
++    # Interact with the page (triggers console logs)
++    page.click('text=Dashboard')
++    page.wait_for_timeout(1000)
++
++    browser.close()
++
++# Save console logs to file
++with open('/mnt/user-data/outputs/console.log', 'w') as f:
++    f.write('\n'.join(console_logs))
++
++print(f"\nCaptured {len(console_logs)} console messages")
++print(f"Logs saved to: /mnt/user-data/outputs/console.log")
+\ No newline at end of file
+diff --git a/.agents/skills/webapp-testing/examples/element_discovery.py b/.agents/skills/webapp-testing/examples/element_discovery.py
+new file mode 100644
+index 0000000..917ba72
+--- /dev/null
++++ b/.agents/skills/webapp-testing/examples/element_discovery.py
+@@ -0,0 +1,40 @@
++from playwright.sync_api import sync_playwright
++
++# Example: Discovering buttons and other elements on a page
++
++with sync_playwright() as p:
++    browser = p.chromium.launch(headless=True)
++    page = browser.new_page()
++
++    # Navigate to page and wait for it to fully load
++    page.goto('http://localhost:5173')
++    page.wait_for_load_state('networkidle')
++
++    # Discover all buttons on the page
++    buttons = page.locator('button').all()
++    print(f"Found {len(buttons)} buttons:")
++    for i, button in enumerate(buttons):
++        text = button.inner_text() if button.is_visible() else "[hidden]"
++        print(f"  [{i}] {text}")
++
++    # Discover links
++    links = page.locator('a[href]').all()
++    print(f"\nFound {len(links)} links:")
++    for link in links[:5]:  # Show first 5
++        text = link.inner_text().strip()
++        href = link.get_attribute('href')
++        print(f"  - {text} -> {href}")
++
++    # Discover input fields
++    inputs = page.locator('input, textarea, select').all()
++    print(f"\nFound {len(inputs)} input fields:")
++    for input_elem in inputs:
++        name = input_elem.get_attribute('name') or input_elem.get_attribute('id') or "[unnamed]"
++        input_type = input_elem.get_attribute('type') or 'text'
++        print(f"  - {name} ({input_type})")
++
++    # Take screenshot for visual reference
++    page.screenshot(path='/tmp/page_discovery.png', full_page=True)
++    print("\nScreenshot saved to /tmp/page_discovery.png")
++
++    browser.close()
+\ No newline at end of file
+diff --git a/.agents/skills/webapp-testing/examples/static_html_automation.py b/.agents/skills/webapp-testing/examples/static_html_automation.py
+new file mode 100644
+index 0000000..90bbedc
+--- /dev/null
++++ b/.agents/skills/webapp-testing/examples/static_html_automation.py
+@@ -0,0 +1,33 @@
++from playwright.sync_api import sync_playwright
++import os
++
++# Example: Automating interaction with static HTML files using file:// URLs
++
++html_file_path = os.path.abspath('path/to/your/file.html')
++file_url = f'file://{html_file_path}'
++
++with sync_playwright() as p:
++    browser = p.chromium.launch(headless=True)
++    page = browser.new_page(viewport={'width': 1920, 'height': 1080})
++
++    # Navigate to local HTML file
++    page.goto(file_url)
++
++    # Take screenshot
++    page.screenshot(path='/mnt/user-data/outputs/static_page.png', full_page=True)
++
++    # Interact with elements
++    page.click('text=Click Me')
++    page.fill('#name', 'John Doe')
++    page.fill('#email', 'john@example.com')
++
++    # Submit form
++    page.click('button[type="submit"]')
++    page.wait_for_timeout(500)
++
++    # Take final screenshot
++    page.screenshot(path='/mnt/user-data/outputs/after_submit.png', full_page=True)
++
++    browser.close()
++
++print("Static HTML automation completed!")
+\ No newline at end of file
+diff --git a/.agents/skills/webapp-testing/scripts/with_server.py b/.agents/skills/webapp-testing/scripts/with_server.py
+new file mode 100755
+index 0000000..431f2eb
+--- /dev/null
++++ b/.agents/skills/webapp-testing/scripts/with_server.py
+@@ -0,0 +1,106 @@
++#!/usr/bin/env python3
++"""
++Start one or more servers, wait for them to be ready, run a command, then clean up.
++
++Usage:
++    # Single server
++    python scripts/with_server.py --server "npm run dev" --port 5173 -- python automation.py
++    python scripts/with_server.py --server "npm start" --port 3000 -- python test.py
++
++    # Multiple servers
++    python scripts/with_server.py \
++      --server "cd backend && python server.py" --port 3000 \
++      --server "cd frontend && npm run dev" --port 5173 \
++      -- python test.py
++"""
++
++import subprocess
++import socket
++import time
++import sys
++import argparse
++
++def is_server_ready(port, timeout=30):
++    """Wait for server to be ready by polling the port."""
++    start_time = time.time()
++    while time.time() - start_time < timeout:
++        try:
++            with socket.create_connection(('localhost', port), timeout=1):
++                return True
++        except (socket.error, ConnectionRefusedError):
++            time.sleep(0.5)
++    return False
++
++
++def main():
++    parser = argparse.ArgumentParser(description='Run command with one or more servers')
++    parser.add_argument('--server', action='append', dest='servers', required=True, help='Server command (can be repeated)')
++    parser.add_argument('--port', action='append', dest='ports', type=int, required=True, help='Port for each server (must match --server count)')
++    parser.add_argument('--timeout', type=int, default=30, help='Timeout in seconds per server (default: 30)')
++    parser.add_argument('command', nargs=argparse.REMAINDER, help='Command to run after server(s) ready')
++
++    args = parser.parse_args()
++
++    # Remove the '--' separator if present
++    if args.command and args.command[0] == '--':
++        args.command = args.command[1:]
++
++    if not args.command:
++        print("Error: No command specified to run")
++        sys.exit(1)
++
++    # Parse server configurations
++    if len(args.servers) != len(args.ports):
++        print("Error: Number of --server and --port arguments must match")
++        sys.exit(1)
++
++    servers = []
++    for cmd, port in zip(args.servers, args.ports):
++        servers.append({'cmd': cmd, 'port': port})
++
++    server_processes = []
++
++    try:
++        # Start all servers
++        for i, server in enumerate(servers):
++            print(f"Starting server {i+1}/{len(servers)}: {server['cmd']}")
++
++            # Use shell=True to support commands with cd and &&
++            process = subprocess.Popen(
++                server['cmd'],
++                shell=True,
++                stdout=subprocess.PIPE,
++                stderr=subprocess.PIPE
++            )
++            server_processes.append(process)
++
++            # Wait for this server to be ready
++            print(f"Waiting for server on port {server['port']}...")
++            if not is_server_ready(server['port'], timeout=args.timeout):
++                raise RuntimeError(f"Server failed to start on port {server['port']} within {args.timeout}s")
++
++            print(f"Server ready on port {server['port']}")
++
++        print(f"\nAll {len(servers)} server(s) ready")
++
++        # Run the command
++        print(f"Running: {' '.join(args.command)}\n")
++        result = subprocess.run(args.command)
++        sys.exit(result.returncode)
++
++    finally:
++        # Clean up all servers
++        print(f"\nStopping {len(server_processes)} server(s)...")
++        for i, process in enumerate(server_processes):
++            try:
++                process.terminate()
++                process.wait(timeout=5)
++            except subprocess.TimeoutExpired:
++                process.kill()
++                process.wait()
++            print(f"Server {i+1} stopped")
++        print("All servers stopped")
++
++
++if __name__ == '__main__':
++    main()
+\ No newline at end of file
+diff --git a/README.md b/README.md
+index 3f815df..19f8a79 100644
+--- a/README.md
++++ b/README.md
+@@ -49,5 +49,9 @@ pronunciation assessment.
+ - `gemini.js` — `@google/genai` client wrapper (`gemini-4-hydrogen` & `gemini-3.8-flash-tts`) + PCM-to-WAV helper
+ - `scoring.js` — pinyin alignment, 3D scoring, Skill 04 & Gemini AI coaching report rendering
+ - `.agents/skills/vt-eng-cn-coach/SKILL.md` — consolidated 4-stage skill specification
++- `.agents/skills/` — agent skills for working on this repo:
++  - `gemini-api` ([google/skills](https://github.com/google/skills)) — `@google/genai` usage for `gemini.js`
++  - `webapp-testing` ([anthropics/skills](https://github.com/anthropics/skills)) — Playwright testing of the UI flow
++  - `frontend-design` ([anthropics/skills](https://github.com/anthropics/skills)) — UI design guidance for `index.html`
+ - `backend/` — optional Gradio + `transformers` version of the same scorer
+   (needs a CPU-backed Space; kept for reference)
+-- 
+2.43.0
+
