@@ -221,11 +221,213 @@
     };
   }
 
-  function analyzeSpeech(asrText, duration, chunks) {
+  var ASR_DISCLAIMER =
+    "\u6b64\u5206\u6578\u70ba\u57fa\u65bc\u700f\u89bd\u5668\u672c\u5730 Whisper ASR \u8f38\u51fa\u7684\u8ddf\u8b80\u7df4\u7fd2\u56de\u994b\uff0c\u975e\u97f3\u7d20\u5c64\u7d1a\uff08GOP\uff09\u767c\u97f3\u6e2c\u8a55\u3002";
+
+  var TONE_LABELS = {
+    "1": "\u4e00\u8072",
+    "2": "\u4e8c\u8072",
+    "3": "\u4e09\u8072",
+    "4": "\u56db\u8072",
+    "5": "\u8f15\u8072"
+  };
+
+  function toneLabel(tone) {
+    return TONE_LABELS[String(tone || "")] || "";
+  }
+
+  function formatFocusLabel(item) {
+    return item.char + "\uff08" + item.target_pinyin + "\uff09";
+  }
+
+  function pickFocusCharacters(chars, prioritizeSyllable) {
+    var ordered = [];
+    var seen = {};
+    var buckets = prioritizeSyllable
+      ? [["bad", "missing"], ["tone"]]
+      : [["tone"], ["bad", "missing"]];
+
+    buckets.forEach(function (statuses) {
+      (chars || []).forEach(function (c) {
+        if (ordered.length >= 3) return;
+        if (statuses.indexOf(c.status) < 0) return;
+        var key = c.char + "|" + c.pinyin + "|" + c.status;
+        if (seen[key]) return;
+        seen[key] = true;
+        ordered.push({
+          char: c.char,
+          target_pinyin: c.pinyin,
+          spoken_pinyin: c.spokenPinyin || "",
+          target_tone: c.targetTone || "",
+          spoken_tone: c.spokenTone || "",
+          issue: c.status === "missing"
+            ? "missing"
+            : c.status === "tone"
+            ? "tone_mismatch"
+            : "syllable_mismatch"
+        });
+      });
+    });
+    return ordered;
+  }
+
+  function generatePracticeFeedback(r, detectedLang) {
+    var lang = detectedLang === "vi" ? "vi" : "en";
+    var content = Number(r.content || 0);
+    var tones = Number(r.tone || 0);
+    var fluency = r.fluency == null ? null : Number(r.fluency);
+    var chars = r.chars || [];
+    var tips = [];
+    var badge = "";
+    var focus = [];
+
+    if (content < 75) {
+      badge = "\u5148\u7a69\u4f4f\u5b57\u97f3\u6e05\u6670\u5ea6";
+      focus = pickFocusCharacters(chars, true);
+      if (focus.length) {
+        tips.push(
+          "\u5167\u5bb9\u6e96\u78ba\u7387\u70ba " + Math.round(content) +
+          " \u5206\uff0c\u5efa\u8b70\u5148\u91cd\u9ede\u7df4\u7fd2\uff1a" +
+          focus.map(formatFocusLabel).join("\u3001") +
+          "\u3002\u53ef\u9ede\u64ca\u4e0b\u65b9\u5b57\u5361\u6216\u300c\u6162\u901f\u807d\u793a\u7bc4\u300d\u5148\u807d\u6e05\u767c\u97f3\u518d\u8ddf\u8b80\u3002"
+        );
+      } else {
+        tips.push(
+          "\u5167\u5bb9\u6e96\u78ba\u7387\u70ba " + Math.round(content) +
+          " \u5206\uff0c\u5efa\u8b70\u5148\u653e\u6162\u8a9e\u901f\u9010\u5b57\u5ff5\u6e05\u695a\uff0c\u518d\u9010\u6b65\u9023\u6210\u6574\u53e5\u3002"
+        );
+      }
+      if (tones < 75) {
+        tips.push("\u5b57\u97f3\u7a69\u5b9a\u5f8c\uff0c\u53ef\u518d\u8f15\u5fae\u653e\u5927\u8072\u8abf\u9ad8\u4f4e\u8d77\u4f0f\u3002");
+      }
+    } else if (tones < 75) {
+      badge = "\u97f3\u7bc0\u6e05\u6670\uff0c\u8072\u8abf\u53ef\u518d\u5fae\u8abf";
+      focus = pickFocusCharacters(chars, false);
+      var toneFocus = focus.filter(function (f) { return f.issue === "tone_mismatch"; });
+      if (toneFocus.length) {
+        var detail = toneFocus.map(function (f) {
+          var tLbl = toneLabel(f.target_tone);
+          var sLbl = toneLabel(f.spoken_tone);
+          return f.char + "\uff08\u76ee\u6a19 " + f.target_pinyin +
+            (tLbl ? " " + tLbl : "") +
+            (f.spoken_pinyin ? "\uff0c\u8fa8\u8b58\u70ba " + f.spoken_pinyin + (sLbl ? " " + sLbl : "") : "") +
+            "\uff09";
+        }).join("\u3001");
+        tips.push(
+          "\u6574\u9ad4\u5b57\u97f3\u8fa8\u8b58\u5ea6\u5f88\u9ad8\uff08" + Math.round(content) +
+          " \u5206\uff09\uff0c\u5efa\u8b70\u91cd\u9ede\u8abf\u6574\u8072\u8abf\uff1a" + detail + "\u3002"
+        );
+      } else {
+        tips.push(
+          "\u5b57\u97f3\u6e05\u6670\uff08" + Math.round(content) +
+          " \u5206\uff09\uff0c\u5efa\u8b70\u518d\u5f37\u5316\u56db\u500b\u8072\u8abf\u7684\u9ad8\u4f4e\u8d77\u4f0f\u8f2a\u5ed3\u3002"
+        );
+      }
+      if (lang === "vi") {
+        tips.push(
+          "\u8d8a\u8a9e\u5b78\u7fd2\u8005\u5c0f\u63d0\u793a\uff1a\u83ef\u8a9e\u4e00\u8072\u9700\u4fdd\u6301\u9ad8\u5e73\u3001\u56db\u8072\u4e7e\u8106\u4e0b\u964d\uff0c\u8acb\u5148\u6162\u901f\u807d\u5169\u904d\u793a\u7bc4\u8a9e\u97f3\u518d\u91cd\u9304\u3002"
+        );
+      } else {
+        tips.push(
+          "\u82f1\u8a9e\u5b78\u7fd2\u8005\u5c0f\u63d0\u793a\uff1a\u53ef\u5148\u7528\u6162\u901f\u8a9e\u97f3\u793a\u7bc4\u8ddf\u8b80\uff0c\u523b\u610f\u653e\u5927\u4e00\u8072\u9ad8\u5e73\u3001\u4e09\u8072\u4f4e\u6298\u8207\u56db\u8072\u4e0b\u964d\u7684\u97f3\u9ad8\u8b8a\u5316\u3002"
+        );
+      }
+    } else if (fluency != null && fluency < 75) {
+      badge = "\u767c\u97f3\u6e96\u78ba\uff0c\u6d41\u66a2\u5ea6\u53ef\u518d\u63d0\u5347";
+      focus = pickFocusCharacters(chars, false);
+      if (r.pauses > 0) {
+        tips.push(
+          "\u53e5\u4e2d\u5075\u6e2c\u5230 " + r.pauses +
+          " \u6b21\u8f03\u9577\u505c\u9813\uff0c\u5efa\u8b70\u5148\u628a\u53e5\u5b50\u62c6\u6210 2\u20133 \u5b57\u7684\u610f\u7fa4\u7df4\u719f\uff0c\u518d\u4e00\u6c23\u9023\u8cab\u6717\u8b80\u3002"
+        );
+      } else if (r.rate != null && r.rate < RATE_MIN) {
+        tips.push(
+          "\u76ee\u524d\u8a9e\u901f\u7d04 " + r.rate.toFixed(2) +
+          " \u5b57/\u79d2\u7565\u504f\u6162\uff0c\u53ef\u5617\u8a66\u7e2e\u77ed\u5b57\u8207\u5b57\u4e4b\u9593\u7684\u9593\u9694\uff0c\u8b93\u7bc0\u594f\u66f4\u81ea\u7136\u3002"
+        );
+      } else if (r.rate != null && r.rate > RATE_MAX) {
+        tips.push(
+          "\u76ee\u524d\u8a9e\u901f\u7d04 " + r.rate.toFixed(2) +
+          " \u5b57/\u79d2\u7565\u504f\u5feb\uff0c\u7a0d\u5fae\u653e\u6162\u4e00\u9ede\u80fd\u8b93\u6bcf\u500b\u97f3\u7bc0\u8207\u8072\u8abf\u66f4\u98fd\u6eff\u3002"
+        );
+      } else {
+        tips.push("\u5b57\u97f3\u8207\u8072\u8abf\u8868\u73fe\u7a69\u5b9a\uff0c\u53ef\u591a\u8ddf\u8b80\u5e7e\u6b21\u5f37\u5316\u6574\u53e5\u9023\u8cab\u611f\u3002");
+      }
+    } else if (content >= 85 && tones >= 85 && (fluency == null || fluency >= 85)) {
+      badge = "\u8868\u73fe\u512a\u79c0\uff0c\u767c\u97f3\u81ea\u7136\u7a69\u5b9a";
+      focus = pickFocusCharacters(chars, false).slice(0, 1);
+      tips.push(
+        "\u5167\u5bb9\u3001\u8072\u8abf\u8207\u6d41\u66a2\u5ea6\u5747\u9054 85 \u5206\u4ee5\u4e0a\uff01\u53ef\u5617\u8a66\u7528\u81ea\u7136\u5c0d\u8a71\u8a9e\u901f\u518d\u5ff5\u4e00\u6b21\uff0c\u6216\u6311\u6230\u4e0b\u4e00\u53e5\u7df4\u7fd2\u3002"
+      );
+    } else {
+      badge = "\u6574\u9ad4\u4e0d\u932f\uff0c\u53ef\u518d\u5fae\u8abf\u7d30\u7bc0";
+      var lowestIsContent = content <= tones && (fluency == null || content <= fluency);
+      var lowestIsTone = tones <= content && (fluency == null || tones <= fluency);
+      focus = pickFocusCharacters(chars, lowestIsContent);
+      if (lowestIsContent && focus.length) {
+        tips.push(
+          "\u5efa\u8b70\u518d\u78ba\u8a8d " + focus.map(formatFocusLabel).join("\u3001") +
+          " \u7684\u767c\u97f3\uff0c\u53ef\u8b93\u5167\u5bb9\u5206\u6578\u66f4\u9032\u4e00\u6b65\u3002"
+        );
+      } else if (lowestIsTone && focus.length) {
+        tips.push(
+          "\u5efa\u8b70\u518d\u5fae\u8abf " + focus.map(formatFocusLabel).join("\u3001") +
+          " \u7684\u8072\u8abf\u8d77\u4f0f\uff0c\u80fd\u628a\u8072\u8abf\u5206\u6578\u63d0\u5347\u5230 85 \u5206\u4ee5\u4e0a\u3002"
+        );
+      } else {
+        tips.push("\u63a5\u8fd1\u9ad8\u6a19\u8868\u73fe\uff0c\u4fdd\u6301\u7a69\u5b9a\u8a9e\u901f\u8207\u6e05\u6670\u8072\u8abf\u5373\u53ef\u66f4\u81ea\u7136\u3002");
+      }
+    }
+
+    if ((r.wrong && r.wrong.length) || (r.toneErrors && r.toneErrors.length)) {
+      tips.push(
+        "\u5c0f\u63d0\u793a\uff1a\u7cfb\u7d71\u900f\u904e\u672c\u5730 Whisper \u8a9e\u97f3\u8f49\u6587\u5b57\u6bd4\u5c0d\u97f3\u7bc0\u8207\u8072\u8abf\uff0c\u5076\u723e\u53ef\u80fd\u53d7\u540c\u97f3\u5b57\u6216\u74b0\u5883\u97f3\u5f71\u97ff\uff0c\u9f13\u52f5\u591a\u8a66 1\u20132 \u6b21\u78ba\u8a8d\u7a69\u5b9a\u5ea6\u3002"
+      );
+    }
+
+    return {
+      summary_badge: badge,
+      actionable_tips: tips,
+      focus_characters: focus,
+      ready_for_retry: true
+    };
+  }
+
+  function generateStandaloneFeedback(r) {
+    var fluency = r.fluency == null ? null : Number(r.fluency);
+    var tips = [];
+    var badge = "\u7368\u7acb\u8a9e\u97f3\u5206\u6790\u5b8c\u6210";
+    if (fluency == null || r.rate == null) {
+      badge = "\u8a9e\u97f3\u504f\u77ed\uff0c\u5efa\u8b70\u518d\u8a66\u4e00\u6b21";
+      tips.push("\u672c\u6b21\u9304\u97f3\u6642\u9577\u8f03\u77ed\uff0c\u5efa\u8b70\u6717\u8b80\u5b8c\u6574\u53e5\u5b50\u4ee5\u53d6\u5f97\u6e96\u78ba\u7684\u8a9e\u901f\u8207\u6d41\u66a2\u5ea6\u8a55\u4f30\u3002");
+    } else if (fluency >= 85) {
+      badge = "\u8a9e\u901f\u8207\u7bc0\u594f\u81ea\u7136\u6d41\u66a2";
+      tips.push("\u6d41\u66a2\u5ea6\u9054 " + Math.round(fluency) + " \u5206\uff0c\u82e5\u60f3\u540c\u6642\u6aa2\u67e5\u5b57\u97f3\u8207\u8072\u8abf\uff0c\u53ef\u5728\u4e0a\u65b9\u586b\u5165\u76ee\u6a19\u53e5\u5b50\u3002");
+    } else {
+      badge = "\u53ef\u5fae\u8abf\u8a9e\u901f\u8207\u505c\u9813\u7bc0\u594f";
+      if (r.pauses > 0) {
+        tips.push("\u5075\u6e2c\u5230 " + r.pauses + " \u6b21\u8f03\u9577\u505c\u9813\uff0c\u53ef\u5617\u8a66\u4ee5\u610f\u7fa4\u70ba\u55ae\u4f4d\u9023\u8cab\u6717\u8b80\u3002");
+      }
+      if (r.rate < RATE_MIN) {
+        tips.push("\u8a9e\u901f\u7565\u6162\uff08" + r.rate.toFixed(2) + " \u5b57/\u79d2\uff09\uff0c\u5efa\u8b70\u7a0d\u5fae\u52a0\u5feb\u63a5\u8fd1\u81ea\u7136\u5c0d\u8a71\u7bc0\u594f\u3002");
+      } else if (r.rate > RATE_MAX) {
+        tips.push("\u8a9e\u901f\u7565\u5feb\uff08" + r.rate.toFixed(2) + " \u5b57/\u79d2\uff09\uff0c\u7a0d\u5fae\u653e\u6162\u6703\u66f4\u6e05\u6670\u3002");
+      }
+    }
+    return {
+      summary_badge: badge,
+      actionable_tips: tips,
+      focus_characters: [],
+      ready_for_retry: true
+    };
+  }
+
+  function analyzeSpeech(asrText, duration, chunks, options) {
+    var opts = options || {};
     var heard = syllables(asrText);
     var st = speechStats(heard, duration, chunks);
     var fluency = st.fluency == null ? null : Math.round(st.fluency * 10) / 10;
-    return {
+    var out = {
       asr: toTraditional(String(asrText || "").trim()),
       syllableCount: heard.length,
       rate: st.rate == null ? null : Math.round(st.rate * 100) / 100,
@@ -235,11 +437,15 @@
       duration: duration ? Math.round(duration * 10) / 10 : null,
       speechSpan: st.speechSpan ? Math.round(st.speechSpan * 10) / 10 : null,
       fluency: fluency,
-      grade: grade(fluency == null ? 0 : fluency)
+      grade: grade(fluency == null ? 0 : fluency),
+      disclaimer: ASR_DISCLAIMER
     };
+    out.feedback = generateStandaloneFeedback(out, opts.detectedLang);
+    return out;
   }
 
-  function scorePronunciation(targetText, asrText, duration, chunks) {
+  function scorePronunciation(targetText, asrText, duration, chunks, options) {
+    var opts = options || {};
     var clean = normalize(targetText);
     var target = syllables(clean);
     var heard = syllables(asrText);
@@ -248,6 +454,7 @@
 
     var ops = align(target.map(function (s) { return s.base; }), heard.map(function (s) { return s.base; }));
     var chars = [];
+    var alignment = [];
     var missing = [];
     var wrong = [];
     var toneErrors = [];
@@ -264,22 +471,64 @@
       var t = target[ti];
       var ch = clean[ti] || "";
       if (kind === "del") {
-        chars.push({ char: ch, pinyin: t.display, status: "missing" });
+        chars.push({
+          char: ch,
+          pinyin: t.display,
+          spokenPinyin: "",
+          targetTone: t.tone,
+          spokenTone: "",
+          status: "missing"
+        });
+        alignment.push({
+          target_char: ch,
+          target_pinyin: t.display,
+          spoken_pinyin: "",
+          syllable_match: false,
+          tone_match: false,
+          status: "missing"
+        });
         missing.push(t.display);
         return;
       }
       var h = heard[hi];
       if (kind === "match") {
         matches++;
-        if (t.tone === h.tone) {
-          toneMatches++;
-          chars.push({ char: ch, pinyin: t.display, status: "good" });
-        } else {
-          chars.push({ char: ch, pinyin: t.display, status: "tone" });
-          toneErrors.push([t.display, h.display]);
-        }
+        var toneOk = t.tone === h.tone;
+        if (toneOk) toneMatches++;
+        else toneErrors.push([t.display, h.display]);
+        chars.push({
+          char: ch,
+          pinyin: t.display,
+          spokenPinyin: h.display,
+          targetTone: t.tone,
+          spokenTone: h.tone,
+          status: toneOk ? "good" : "tone"
+        });
+        alignment.push({
+          target_char: ch,
+          target_pinyin: t.display,
+          spoken_pinyin: h.display,
+          syllable_match: true,
+          tone_match: toneOk,
+          status: toneOk ? "good" : "tone"
+        });
       } else {
-        chars.push({ char: ch, pinyin: t.display, status: "bad" });
+        chars.push({
+          char: ch,
+          pinyin: t.display,
+          spokenPinyin: h.display,
+          targetTone: t.tone,
+          spokenTone: h.tone,
+          status: "bad"
+        });
+        alignment.push({
+          target_char: ch,
+          target_pinyin: t.display,
+          spoken_pinyin: h.display,
+          syllable_match: false,
+          tone_match: false,
+          status: "bad"
+        });
         wrong.push([t.display, h.display]);
       }
     });
@@ -296,24 +545,40 @@
       : 0.55 * content + 0.25 * tone + 0.2 * fluency;
     overall = Math.round(Math.max(0, Math.min(100, overall)) * 10) / 10;
 
-    return {
+    var roundedContent = Math.round(content * 10) / 10;
+    var roundedTone = Math.round(tone * 10) / 10;
+    var roundedFluency = fluency == null ? null : Math.round(fluency * 10) / 10;
+    var asrTraditional = toTraditional(String(asrText || "").trim());
+
+    var result = {
       target: clean,
-      asr: toTraditional(String(asrText || "").trim()),
+      asr: asrTraditional,
+      asr_transcript: asrTraditional,
       chars: chars,
+      alignment: alignment,
       missing: missing,
       wrong: wrong,
       toneErrors: toneErrors,
       extras: extras,
-      content: Math.round(content * 10) / 10,
-      tone: Math.round(tone * 10) / 10,
-      fluency: fluency == null ? null : Math.round(fluency * 10) / 10,
+      content: roundedContent,
+      tone: roundedTone,
+      fluency: roundedFluency,
       overall: overall,
+      scores: {
+        overall: overall,
+        content: roundedContent,
+        tones: roundedTone,
+        fluency: roundedFluency
+      },
       grade: grade(overall),
       rate: rate == null ? null : Math.round(rate * 100) / 100,
       pauses: st.pauses,
       duration: duration ? Math.round(duration * 10) / 10 : null,
-      speechSpan: st.speechSpan ? Math.round(st.speechSpan * 10) / 10 : null
+      speechSpan: st.speechSpan ? Math.round(st.speechSpan * 10) / 10 : null,
+      disclaimer: ASR_DISCLAIMER
     };
+    result.feedback = generatePracticeFeedback(result, opts.detectedLang);
+    return result;
   }
 
   function scoreColor(v) {
@@ -365,7 +630,75 @@
       '.ps-transcript{margin:14px 0 0;background:#fff;border:2px solid #fbbf24;border-radius:12px;padding:14px 16px;font-size:1.25rem;line-height:1.6;color:#7f1d1d;font-weight:600;word-break:break-all}' +
       '.ps-retry{margin:14px 0 0;background:#fef2f2;border:2px solid #fca5a5;color:#991b1b;border-radius:12px;padding:12px 14px;font-size:.95rem;font-weight:700;text-align:center;line-height:1.5}' +
       '.ps-pass{margin:14px 0 0;background:#f0fdf4;border:2px solid #86efac;color:#166534;border-radius:12px;padding:10px 14px;font-size:.9rem;font-weight:700;text-align:center}' +
+      '.ps-feedback{margin-top:14px;background:#fff;border:1.5px solid #fbbf24;border-radius:12px;padding:14px 16px}' +
+      '.ps-fb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}' +
+      '.ps-badge{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:700}' +
+      '.ps-slow-replay{background:#fffbeb;border:1.5px solid #f59e0b;color:#7f1d1d;border-radius:999px;padding:4px 12px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit}' +
+      '.ps-slow-replay:hover{background:#fde68a}' +
+      '.ps-focus-list{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}' +
+      '.ps-focus-label{font-size:.78rem;font-weight:700;color:#7f1d1d}' +
+      '.ps-focus-chip{background:#fef2f2;border:1.5px solid #f87171;color:#991b1b;border-radius:999px;padding:4px 10px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit}' +
+      '.ps-focus-chip:hover{background:#fee2e2}' +
+      '.ps-tips{margin:6px 0 0;padding-left:18px;font-size:.84rem;color:#374151;line-height:1.65}' +
+      '.ps-gemini{margin-top:14px;background:linear-gradient(180deg,#fff 0%,#fef9c3 100%);border:1.5px solid #f59e0b;border-radius:12px;padding:14px 16px}' +
+      '.ps-gem-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}' +
+      '.ps-gem-title{font-size:.9rem;font-weight:700;color:#7f1d1d}' +
+      '.ps-gem-model{font-size:.72rem;background:#fef3c7;color:#92400e;border:1px solid #fbbf24;border-radius:999px;padding:2px 9px;font-weight:600}' +
+      '.ps-gem-diag{font-size:.86rem;color:#1f2937;line-height:1.6;margin-bottom:8px}' +
+      '.ps-gem-drill{margin-top:8px;background:#fffbeb;border:1px dashed #f59e0b;border-radius:8px;padding:8px 10px;font-size:.82rem;color:#92400e}' +
       '</style>';
+  }
+
+  function buildGeminiCoachHTML(coach) {
+    if (!coach) return "";
+    var focusHtml = "";
+    if (coach.focus_characters && coach.focus_characters.length) {
+      focusHtml = '<div class="ps-focus-list"><span class="ps-focus-label">AI 重點字詞：</span>' +
+        coach.focus_characters.map(function (f) {
+          var label = (f.char || "") + (f.target_pinyin ? " " + f.target_pinyin : "");
+          return '<button type="button" class="ps-focus-chip" data-char="' + esc(f.char || "") +
+            '" title="' + esc(f.tip || "") + '">' + esc(label) + " 🔊</button>";
+        }).join("") + "</div>";
+    }
+    var tipsHtml = (coach.actionable_tips || []).map(function (tip) {
+      return "<li>" + esc(tip) + "</li>";
+    }).join("");
+    var drillHtml = coach.practice_drill
+      ? '<div class="ps-gem-drill"><b>延伸口說練習：</b>' + esc(coach.practice_drill) + "</div>"
+      : "";
+    return '<div class="ps-gemini">' +
+      '<div class="ps-gem-head"><span class="ps-gem-title">✨ Gemini AI 發音指導 · ' +
+      esc(coach.summary_badge || "") + '</span><span class="ps-gem-model">' +
+      esc(coach.model || "gemini-4-hydrogen") + "</span></div>" +
+      (coach.tone_diagnosis ? '<div class="ps-gem-diag">' + esc(coach.tone_diagnosis) + "</div>" : "") +
+      focusHtml +
+      (tipsHtml ? '<ul class="ps-tips">' + tipsHtml + "</ul>" : "") +
+      drillHtml +
+      "</div>";
+  }
+
+  function buildFeedbackHTML(fb, hasTarget) {
+    if (!fb) return "";
+    var focusHtml = "";
+    if (fb.focus_characters && fb.focus_characters.length) {
+      focusHtml = '<div class="ps-focus-list"><span class="ps-focus-label">\u91cd\u9ede\u5b57\u8a5e\uff08\u9ede\u64ca\u807d\u767c\u97f3\uff09\uff1a</span>' +
+        fb.focus_characters.map(function (f) {
+          return '<button type="button" class="ps-focus-chip" data-char="' + esc(f.char) + '">' +
+            esc(f.char) + " " + esc(f.target_pinyin) + " \ud83d\udd0a</button>";
+        }).join("") + "</div>";
+    }
+    var replayBtn = hasTarget
+      ? '<button type="button" class="ps-slow-replay">\ud83d\udd0a \u6162\u901f\u807d\u793a\u7bc4</button>'
+      : "";
+    var tipsHtml = (fb.actionable_tips || []).map(function (tip) {
+      return "<li>" + esc(tip) + "</li>";
+    }).join("");
+    return '<div class="ps-feedback">' +
+      '<div class="ps-fb-head"><span class="ps-badge">' + esc(fb.summary_badge || "") + "</span>" +
+      replayBtn + "</div>" +
+      focusHtml +
+      (tipsHtml ? '<ul class="ps-tips">' + tipsHtml + "</ul>" : "") +
+      "</div>";
   }
 
   function buildReportHTML(r) {
@@ -429,6 +762,8 @@
       "<span>\u505c\u9813 <b>" + r.pauses + " \u6b21</b></span>" +
       "</div>" +
       '<div class="ps-asr">Whisper \u8fa8\u8b58\uff1a<span>' + esc(r.asr || "\uff08\u6c92\u6709\u8fa8\u8b58\u5230\u8a9e\u97f3\uff09") + "</span></div>" +
+      buildFeedbackHTML(r.feedback, true) +
+      buildGeminiCoachHTML(r.geminiCoach) +
       "</div>";
   }
 
@@ -485,14 +820,23 @@
       "<span>\u6709\u6548\u8a9e\u97f3 <b>" + spanTxt + "</b></span>" +
       "<span>\u97f3\u7bc0\u6578 <b>" + r.syllableCount + "</b></span>" +
       "<span>\u505c\u9813 <b>" + r.pauses + " \u6b21</b></span>" +
-      "</div></div>";
+      "</div>" +
+      buildFeedbackHTML(r.feedback, false) +
+      buildGeminiCoachHTML(r.geminiCoach) +
+      "</div>";
   }
 
   var api = {
     normalize: normalize,
+    toTraditional: toTraditional,
+    simplify: simplify,
+    escapeHtml: esc,
     syllables: syllables,
     scorePronunciation: scorePronunciation,
     analyzeSpeech: analyzeSpeech,
+    generatePracticeFeedback: generatePracticeFeedback,
+    generateStandaloneFeedback: generateStandaloneFeedback,
+    buildGeminiCoachHTML: buildGeminiCoachHTML,
     buildReportHTML: buildReportHTML,
     buildIndependentReportHTML: buildIndependentReportHTML
   };

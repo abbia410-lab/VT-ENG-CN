@@ -22,11 +22,25 @@ let recSeconds = 0;
 
 let tf = null;
 const pipes = {};
+const pipelineState = {
+  stage1: null,
+  stage2: null,
+  stage3: null,
+  stage4: null
+};
+
+function setPipelineStage(activeStage, doneUpTo) {
+  const pills = document.querySelectorAll("#pipeline .stage-pill");
+  pills.forEach((el) => {
+    const n = Number(el.dataset.stage || 0);
+    el.classList.remove("active", "done");
+    if (doneUpTo && n <= doneUpTo) el.classList.add("done");
+    else if (n === activeStage) el.classList.add("active");
+  });
+}
 
 function escapeHtml(s) {
-  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
-  );
+  return window.SpeechScoring.escapeHtml(s);
 }
 
 function setStatus(msg) {
@@ -81,18 +95,6 @@ async function translateGoogle(text, src) {
   return decodeEntities(out.trim());
 }
 
-let traditionalizer = null;
-
-function toTraditional(text) {
-  try {
-    if (!window.OpenCC || !window.OpenCC.Converter) return text;
-    if (!traditionalizer) traditionalizer = window.OpenCC.Converter({ from: "cn", to: "twp" });
-    return traditionalizer(String(text || ""));
-  } catch (e) {
-    return text;
-  }
-}
-
 function toPinyin(hanzi) {
   try {
     if (window.pinyinPro && window.pinyinPro.pinyin) {
@@ -113,6 +115,126 @@ function detectSource(text) {
   return VI_CHAR_RE.test(text) ? "vi" : "en";
 }
 
+const GEMINI_KEY_STORAGE = "vt_eng_cn_gemini_key";
+let ttsAudio = null;
+const ttsCache = {};
+
+function readStoredGeminiKey() {
+  try {
+    return window.sessionStorage ? window.sessionStorage.getItem(GEMINI_KEY_STORAGE) || "" : "";
+  } catch (e) {
+    return "";
+  }
+}
+
+function writeStoredGeminiKey(val) {
+  try {
+    if (!window.sessionStorage) return;
+    if (val) window.sessionStorage.setItem(GEMINI_KEY_STORAGE, val);
+    else window.sessionStorage.removeItem(GEMINI_KEY_STORAGE);
+  } catch (e) {
+    /* ignore storage errors */
+  }
+}
+
+function getGeminiConfig() {
+  const keyEl = $("gemini-key");
+  const apiKey = keyEl ? keyEl.value.trim() : "";
+  return {
+    apiKey,
+    enterprise: $("gemini-enterprise") ? $("gemini-enterprise").checked : true,
+    useTranslate: $("gemini-use-translate") ? $("gemini-use-translate").checked : true,
+    useTts: $("gemini-use-tts") ? $("gemini-use-tts").checked : true,
+    useCoach: $("gemini-use-coach") ? $("gemini-use-coach").checked : true,
+    voiceName: ($("gemini-voice") && $("gemini-voice").value) || "Kore"
+  };
+}
+
+function updateGeminiBadge() {
+  const badge = $("gemini-badge");
+  if (!badge) return;
+  const active = Boolean(getGeminiConfig().apiKey);
+  badge.textContent = active ? "Gemini 已啟用" : "本地模式";
+  badge.classList.toggle("on", active);
+}
+
+function getActiveSourceLang() {
+  const sel = $("source-lang").value;
+  if (sel === "vi" || sel === "en") return sel;
+  if (pipelineState.stage1 && pipelineState.stage1.detected_lang) {
+    return pipelineState.stage1.detected_lang;
+  }
+  return "en";
+}
+
+/* Skill 01: trilingual-translator (+ optional Gemini 4 Hydrogen) */
+async function runSkill01Translate(text, sourceLang) {
+  const gemCfg = getGeminiConfig();
+  if (gemCfg.apiKey && gemCfg.useTranslate && window.GeminiCoach) {
+    try {
+      const gem = await window.GeminiCoach.translateWithGemini(gemCfg, text, sourceLang);
+      return {
+        source_text: text,
+        detected_lang: gem.detected_lang,
+        provider: "gemini:" + gem.model,
+        target_traditional: window.SpeechScoring.toTraditional(gem.target_traditional),
+        normalized_simplified: window.SpeechScoring.simplify(gem.normalized_simplified),
+        usage_note: gem.usage_note
+      };
+    } catch (e) {
+      setStatus("Gemini 翻譯失敗，自動切換回本地備援翻譯…");
+    }
+  }
+
+  const detectedLang = sourceLang === "auto" ? detectSource(text) : sourceLang;
+  let zh;
+  let provider = "mymemory";
+  try {
+    zh = await translateMyMemory(text, detectedLang);
+  } catch (e) {
+    provider = "google";
+    zh = await translateGoogle(text, detectedLang);
+  }
+  const targetTraditional = window.SpeechScoring.toTraditional(zh);
+  const normalizedSimplified = window.SpeechScoring.simplify(zh);
+  return {
+    source_text: text,
+    detected_lang: detectedLang,
+    provider,
+    target_traditional: targetTraditional,
+    normalized_simplified: normalizedSimplified,
+    usage_note: ""
+  };
+}
+
+/* Skill 02: pinyin-tts-presenter (+ optional Gemini Studio TTS) */
+async function runSkill02Present(targetTraditional, normalizedSimplified, usageNote) {
+  // Derive pinyin from simplified text so pinyin-pro does not pick traditional-only
+  // readings (e.g. 車 -> jū).
+  const sourceForPinyin = normalizedSimplified || window.SpeechScoring.simplify(targetTraditional);
+  const py = toPinyin(sourceForPinyin);
+  const syllables = window.SpeechScoring.syllables(sourceForPinyin);
+  $("hanzi").textContent = targetTraditional;
+  $("pinyin").textContent = py;
+  $("pinyin").style.display = py ? "block" : "none";
+  const noteEl = $("usage-note");
+  if (noteEl) {
+    noteEl.textContent = usageNote || "";
+    noteEl.classList.toggle("hidden", !usageNote);
+  }
+  $("result").classList.remove("hidden");
+  $("target-text").value = targetTraditional;
+
+  const tts = await speak(targetTraditional);
+  return {
+    target_traditional: targetTraditional,
+    pinyin_tone_marked: py,
+    syllables,
+    tts_available: tts.tts_available,
+    selected_voice: tts.selected_voice
+  };
+}
+
 async function translate() {
   if (busy) return;
   const text = $("input").value.trim();
@@ -120,30 +242,25 @@ async function translate() {
     setStatus("Type a sentence first 🙂");
     return;
   }
-  let src = $("source-lang").value;
-  if (src === "auto") src = detectSource(text);
   busy = true;
   $("go").disabled = true;
+  setPipelineStage(1, 0);
   setStatus("Translating…");
 
   try {
-    let zh;
-    try {
-      zh = await translateMyMemory(text, src);
-    } catch (e) {
-      zh = await translateGoogle(text, src);
+    const s1 = await runSkill01Translate(text, $("source-lang").value);
+    pipelineState.stage1 = s1;
+    setPipelineStage(2, 1);
+
+    const s2 = await runSkill02Present(s1.target_traditional, s1.normalized_simplified, s1.usage_note);
+    pipelineState.stage2 = s2;
+    setPipelineStage(3, 2);
+
+    if (!s2.tts_available) {
+      setStatus("此瀏覽器目前無華語語音包（TTS），仍可查看拼音並直接錄音評分。");
+    } else {
+      setStatus("");
     }
-    // Show Traditional Chinese, but derive pinyin from the original text so
-    // pinyin-pro does not pick traditional-only readings (e.g. 車 → jū).
-    const zhTraditional = toTraditional(zh);
-    $("hanzi").textContent = zhTraditional;
-    const py = toPinyin(zh);
-    $("pinyin").textContent = py;
-    $("pinyin").style.display = py ? "block" : "none";
-    $("result").classList.remove("hidden");
-    $("target-text").value = zhTraditional;
-    setStatus("");
-    speak(zhTraditional);
   } catch (e) {
     setStatus("Translation failed — the free translation APIs may be unreachable. Try again.");
   } finally {
@@ -155,6 +272,15 @@ async function translate() {
 /* ------------------------------------------------------------------ */
 /* TTS                                                                 */
 /* ------------------------------------------------------------------ */
+function pickPreferredVoiceIndex(voices) {
+  const normLang = (v) => String(v && v.lang ? v.lang : "").toLowerCase().replace(/_/g, "-");
+  const idxTw = voices.findIndex((v) => normLang(v).indexOf("zh-tw") === 0 || normLang(v).indexOf("zh-hant") === 0);
+  if (idxTw >= 0) return idxTw;
+  const idxCn = voices.findIndex((v) => normLang(v).indexOf("zh-cn") === 0);
+  if (idxCn >= 0) return idxCn;
+  return voices.length ? 0 : -1;
+}
+
 function loadVoices() {
   if (!("speechSynthesis" in window)) return;
   const all = window.speechSynthesis.getVoices();
@@ -163,7 +289,7 @@ function loadVoices() {
   sel.innerHTML = "";
   if (!zhVoices.length) {
     const o = document.createElement("option");
-    o.textContent = "System default (zh-CN)";
+    o.textContent = "System default (zh-TW)";
     o.value = "-1";
     sel.appendChild(o);
     return;
@@ -174,26 +300,61 @@ function loadVoices() {
     o.textContent = v.name + " (" + v.lang + ")";
     sel.appendChild(o);
   });
-  for (let i = 0; i < zhVoices.length; i++) {
-    if (zhVoices[i].lang.toLowerCase().replace("_", "-").indexOf("zh-cn") === 0) {
-      sel.value = String(i);
-      break;
-    }
+  const preferredIdx = pickPreferredVoiceIndex(zhVoices);
+  if (preferredIdx >= 0) sel.value = String(preferredIdx);
+}
+
+function stopCurrentAudio() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (ttsAudio) {
+    ttsAudio.pause();
+    ttsAudio = null;
   }
 }
 
-function speak(text) {
-  if (!("speechSynthesis" in window)) {
-    setStatus("Sorry — this browser doesn't support speech synthesis.");
-    return;
+async function speak(text, rateOverride) {
+  const rate = rateOverride != null ? rateOverride : parseFloat($("rate").value);
+  const gemCfg = getGeminiConfig();
+  stopCurrentAudio();
+
+  if (gemCfg.apiKey && gemCfg.useTts && window.GeminiCoach) {
+    try {
+      const cacheKey = text + "|" + gemCfg.voiceName + "|" + (rate < 0.85 ? "slow" : "norm");
+      let url = ttsCache[cacheKey];
+      if (!url) {
+        const res = await window.GeminiCoach.synthesizeSpeechWithGemini(gemCfg, text, {
+          voiceName: gemCfg.voiceName,
+          rate
+        });
+        url = URL.createObjectURL(new Blob([res.bytes], { type: res.mimeType }));
+        ttsCache[cacheKey] = url;
+      }
+      ttsAudio = new Audio(url);
+      ttsAudio.playbackRate = rate < 0.85 ? 0.92 : Math.max(0.75, Math.min(1.3, rate));
+      await ttsAudio.play();
+      return {
+        tts_available: true,
+        selected_voice: "Gemini (" + gemCfg.voiceName + ")"
+      };
+    } catch (e) {
+      setStatus("Gemini TTS 暫時無法播放，改用瀏覽器內建語音。");
+    }
   }
-  window.speechSynthesis.cancel();
+
+  if (!("speechSynthesis" in window)) {
+    return { tts_available: false, selected_voice: null };
+  }
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "zh-CN";
   const idx = parseInt($("voice").value, 10);
-  if (!isNaN(idx) && idx >= 0 && zhVoices[idx]) u.voice = zhVoices[idx];
-  u.rate = parseFloat($("rate").value);
+  const voice = !isNaN(idx) && idx >= 0 && zhVoices[idx] ? zhVoices[idx] : null;
+  if (voice) u.voice = voice;
+  u.lang = voice && voice.lang ? voice.lang : "zh-TW";
+  u.rate = rate;
   window.speechSynthesis.speak(u);
+  return {
+    tts_available: zhVoices.length > 0,
+    selected_voice: voice ? voice.name : "System default"
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -357,6 +518,7 @@ async function runScoring() {
   $("score-btn").disabled = true;
   $("score-btn").textContent = "辨識與評分中…";
   $("report").innerHTML = "";
+  setPipelineStage(3, 2);
 
   try {
     setScoreStatus("解碼音訊…");
@@ -373,27 +535,75 @@ async function runScoring() {
       throw new Error("沒有辨識到中文語音，請確認音檔內容或重新錄音。");
     }
 
+    const detectedLang = getActiveSourceLang();
     let passed;
+    let scoreData;
     if (target) {
-      const result = window.SpeechScoring.scorePronunciation(
+      /* Skill 03 + Skill 04 */
+      scoreData = window.SpeechScoring.scorePronunciation(
         target,
         asr.text,
         decoded.duration,
-        asr.chunks
+        asr.chunks,
+        { detectedLang }
       );
-      $("report").innerHTML = window.SpeechScoring.buildReportHTML(result);
-      passed = result.overall >= 80;
+      pipelineState.stage3 = {
+        asr_transcript: scoreData.asr_transcript,
+        scores: scoreData.scores,
+        alignment: scoreData.alignment,
+        disclaimer: scoreData.disclaimer
+      };
+      pipelineState.stage4 = scoreData.feedback;
+      $("report").innerHTML = window.SpeechScoring.buildReportHTML(scoreData);
+      passed = scoreData.overall >= 80;
     } else {
-      const analysis = window.SpeechScoring.analyzeSpeech(asr.text, decoded.duration, asr.chunks);
-      $("report").innerHTML = window.SpeechScoring.buildIndependentReportHTML(analysis);
-      passed = analysis.fluency != null && analysis.fluency >= 80;
+      scoreData = window.SpeechScoring.analyzeSpeech(
+        asr.text,
+        decoded.duration,
+        asr.chunks,
+        { detectedLang }
+      );
+      pipelineState.stage3 = {
+        asr_transcript: scoreData.asr,
+        scores: { overall: scoreData.fluency, content: null, tones: null, fluency: scoreData.fluency },
+        alignment: [],
+        disclaimer: scoreData.disclaimer
+      };
+      pipelineState.stage4 = scoreData.feedback;
+      $("report").innerHTML = window.SpeechScoring.buildIndependentReportHTML(scoreData);
+      passed = scoreData.fluency != null && scoreData.fluency >= 80;
     }
 
+    setPipelineStage(4, 4);
     if (!passed) {
       needsRetry = true;
       $("score-btn").textContent = "未達 80 分，請重新錄音或上傳新音檔";
     }
-    setScoreStatus("");
+
+    const gemCfg = getGeminiConfig();
+    if (gemCfg.apiKey && gemCfg.useCoach && window.GeminiCoach) {
+      setScoreStatus("Gemini AI 多模態發音分析中…");
+      try {
+        const audioBytes = new Uint8Array(await audioState.file.arrayBuffer());
+        const audioBase64 = window.GeminiCoach.bytesToBase64(audioBytes);
+        scoreData.geminiCoach = await window.GeminiCoach.coachPronunciationWithGemini(gemCfg, {
+          target,
+          asrTranscript: asr.text,
+          scores: pipelineState.stage3.scores,
+          detectedLang,
+          audioBase64,
+          audioMimeType: audioState.file.type || "audio/webm"
+        });
+        $("report").innerHTML = target
+          ? window.SpeechScoring.buildReportHTML(scoreData)
+          : window.SpeechScoring.buildIndependentReportHTML(scoreData);
+        setScoreStatus("");
+      } catch (gemErr) {
+        setScoreStatus("本地評分已完成；Gemini AI 指導暫時無法取得。");
+      }
+    } else {
+      setScoreStatus("");
+    }
   } catch (e) {
     const msg = e && e.message ? e.message : String(e);
     $("report").innerHTML =
@@ -461,6 +671,24 @@ function init() {
     loadVoices();
   }
 
+  const keyInput = $("gemini-key");
+  if (keyInput) {
+    keyInput.value = readStoredGeminiKey();
+    keyInput.addEventListener("input", () => {
+      writeStoredGeminiKey(keyInput.value.trim());
+      updateGeminiBadge();
+    });
+  }
+  const clearBtn = $("gemini-clear");
+  if (clearBtn && keyInput) {
+    clearBtn.addEventListener("click", () => {
+      keyInput.value = "";
+      writeStoredGeminiKey("");
+      updateGeminiBadge();
+    });
+  }
+  updateGeminiBadge();
+
   $("go").addEventListener("click", translate);
   $("replay").addEventListener("click", () => {
     const zh = $("hanzi").textContent;
@@ -485,6 +713,17 @@ function init() {
   });
   $("record-btn").addEventListener("click", toggleRecord);
   $("score-btn").addEventListener("click", runScoring);
+  $("report").addEventListener("click", (e) => {
+    const focusBtn = e.target.closest(".ps-focus-chip");
+    if (focusBtn && focusBtn.dataset.char) {
+      speak(focusBtn.dataset.char, 0.75);
+      return;
+    }
+    if (e.target.closest(".ps-slow-replay")) {
+      const target = $("target-text").value.trim() || $("hanzi").textContent.trim();
+      if (target) speak(target, 0.75);
+    }
+  });
 }
 
 init();

@@ -28,6 +28,14 @@ leaves your device.
   - *tones*: tone accuracy on correctly aligned syllables
   - *fluency*: speaking rate and long pauses
 
+- **Practice feedback** — structured weak-dimension diagnosis (content / tones /
+  fluency), clickable focus characters, and learner-tailored retry tips
+- **Optional Gemini API mode (`google/skills` · `gemini-api`)** — enter an
+  optional API key in the collapsible panel to enhance translation & multimodal
+  audio coaching with `gemini-4-hydrogen` and expressive TTS with
+  `gemini-3.8-flash-tts` via `@google/genai` (automatically falls back to the
+  free browser-only mode when no key is provided or on network error)
+
 Traditional and simplified Chinese are normalised with OpenCC, so a traditional
 target sentence is compared fairly against Whisper's simplified output.
 
@@ -36,8 +44,10 @@ pronunciation assessment.
 
 ## Files
 
-- `index.html` — page layout and styles
-- `app.js` — translation, TTS, recording, in-browser Whisper
-- `scoring.js` — pinyin alignment and score calculation
+- `index.html` — page layout, 4-stage pipeline indicator, optional Gemini settings panel, and styles
+- `app.js` — 4-stage orchestration: translation, pinyin/TTS, recording, in-browser Whisper, optional Gemini hooks
+- `gemini.js` — `@google/genai` client wrapper (`gemini-4-hydrogen` & `gemini-3.8-flash-tts`) + PCM-to-WAV helper
+- `scoring.js` — pinyin alignment, 3D scoring, Skill 04 & Gemini AI coaching report rendering
+- `.agents/skills/vt-eng-cn-coach/SKILL.md` — consolidated 4-stage skill specification
 - `backend/` — optional Gradio + `transformers` version of the same scorer
   (needs a CPU-backed Space; kept for reference)

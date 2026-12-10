@@ -1,5 +1,6 @@
 # The app is fully client-side; the Gradio backend is only for local use.
 backend/
+tests/
 __pycache__/
 *.pyc
 .venv/

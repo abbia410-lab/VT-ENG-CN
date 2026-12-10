@@ -33,7 +33,37 @@
     padding: 28px;
   }
   h1 { font-size: 1.5rem; color: #7f1d1d; }
-  .sub { color: #92400e; font-size: .9rem; margin: 6px 0 18px; }
+  .sub { color: #92400e; font-size: .9rem; margin: 6px 0 12px; }
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .stage-pill {
+    background: #fef3c7;
+    border: 1.5px solid #fde68a;
+    color: #92400e;
+    border-radius: 10px;
+    padding: 6px 8px;
+    font-size: .74rem;
+    font-weight: 600;
+    text-align: center;
+    transition: all .2s;
+  }
+  .stage-pill.done {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+  }
+  .stage-pill.active {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+  }
+  @media (max-width: 520px) {
+    .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   textarea {
     width: 100%;
     border: 2px solid #fbbf24;
@@ -193,12 +223,108 @@
   #score-status { min-height: 20px; font-size: .83rem; color: #b45309; margin-top: 10px; }
   #report { margin-top: 4px; }
   .disclaimer { font-size: .74rem; color: #9a3412; margin-top: 14px; line-height: 1.6; }
+  .usage-note { font-size: .82rem; color: #92400e; margin-top: 8px; line-height: 1.5; }
+  .usage-note.hidden { display: none; }
+  .gemini-panel {
+    margin-bottom: 14px;
+    background: #fff;
+    border: 1.5px solid #fbbf24;
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .gemini-panel summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    font-size: .86rem;
+    font-weight: 700;
+    color: #7f1d1d;
+    list-style: none;
+  }
+  .gemini-panel summary::-webkit-details-marker { display: none; }
+  .gem-status-pill {
+    font-size: .72rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+  }
+  .gem-status-pill.on {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+  }
+  .gem-body { margin-top: 10px; font-size: .8rem; color: #78350f; }
+  .gem-key-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .gem-key-row input {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1.5px solid #fbbf24;
+    font-size: .82rem;
+    font-family: inherit;
+  }
+  .gem-clear {
+    background: #fef3c7;
+    border: 1.5px solid #fbbf24;
+    color: #7f1d1d;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .gem-opts { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 6px; }
+  .gem-opts label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .gem-voice-wrap { display: inline-flex; align-items: center; gap: 6px; }
+  .gem-voice-wrap select { min-width: 110px; padding: 4px 8px; font-size: .78rem; }
+  .gem-note { font-size: .73rem; color: #9a3412; line-height: 1.45; }
 </style>
 </head>
 <body>
 <div class="app">
   <h1>🗣️ English / Tiếng Việt → Mandarin</h1>
   <p class="sub">Translate from English or Vietnamese, listen, then upload a recording and get speech feedback.</p>
+
+  <div class="pipeline" id="pipeline" aria-label="4-Stage Skills Pipeline">
+    <div class="stage-pill active" data-stage="1">1. 翻譯正規化</div>
+    <div class="stage-pill" data-stage="2">2. 拼音與示範</div>
+    <div class="stage-pill" data-stage="3">3. Whisper 評分</div>
+    <div class="stage-pill" data-stage="4">4. 練習回饋</div>
+  </div>
+
+  <details class="gemini-panel" id="gemini-panel">
+    <summary>
+      <span>✨ Gemini API 進階模式（google/skills · gemini-api，選填）</span>
+      <span class="gem-status-pill" id="gemini-badge">本地模式</span>
+    </summary>
+    <div class="gem-body">
+      <div class="gem-key-row">
+        <input type="password" id="gemini-key" placeholder="選填：輸入 Gemini API Key（僅暫存於目前分頁）" autocomplete="off">
+        <button type="button" class="gem-clear" id="gemini-clear">清除</button>
+      </div>
+      <div class="gem-opts">
+        <label><input type="checkbox" id="gemini-enterprise" checked> Express Mode (<code>enterprise: true</code>)</label>
+        <label><input type="checkbox" id="gemini-use-translate" checked> 語境翻譯 (<code>gemini-4-hydrogen</code>)</label>
+        <label><input type="checkbox" id="gemini-use-tts" checked> Studio TTS (<code>gemini-3.8-flash-tts</code>)</label>
+        <label><input type="checkbox" id="gemini-use-coach" checked> 多模態發音指導 (<code>gemini-4-hydrogen</code>)</label>
+        <span class="gem-voice-wrap">TTS 音色
+          <select id="gemini-voice">
+            <option value="Kore" selected>Kore</option>
+            <option value="Puck">Puck</option>
+            <option value="Zephyr">Zephyr</option>
+            <option value="Aoede">Aoede</option>
+          </select>
+        </span>
+      </div>
+      <div class="gem-note">未填入金鑰時自動維持 100% 瀏覽器本地免費運作；填入金鑰後透過官方 <code>@google/genai</code> SDK 強化翻譯、TTS 與發音診斷（失敗時自動降級回本地模式）。</div>
+    </div>
+  </details>
 
   <div class="source-row">
     <label for="source-lang">輸入語言 Input</label>
@@ -222,6 +348,7 @@
   <div id="result" class="hidden">
     <div id="hanzi"></div>
     <div id="pinyin"></div>
+    <div id="usage-note" class="usage-note hidden"></div>
     <button class="replay" id="replay">▶ Replay</button>
   </div>
 
@@ -270,6 +397,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/full.js"></script>
 <script src="scoring.js"></script>
+<script src="gemini.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
