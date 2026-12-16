@@ -690,6 +690,13 @@ function init() {
   updateGeminiBadge();
 
   $("go").addEventListener("click", translate);
+  $("add-practice").addEventListener("click", () => {
+    const zh = $("hanzi").textContent.trim();
+    if (zh && window.PracticeStudio && window.PracticeStudio.addCustom) {
+      const s1 = pipelineState.stage1 || {};
+      window.PracticeStudio.addCustom(zh, s1.source_text || $("input").value.trim(), s1.detected_lang || getActiveSourceLang());
+    }
+  });
   $("replay").addEventListener("click", () => {
     const zh = $("hanzi").textContent;
     if (zh) speak(zh);
@@ -725,5 +732,17 @@ function init() {
     }
   });
 }
+
+/* Hooks used by practice.js (multimodal 聽說讀打 studio). */
+function practiceSpeaking(zh) {
+  $("target-text").value = zh;
+  const sec = document.querySelector(".score-section");
+  if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+  $("target-text").classList.add("flash");
+  setTimeout(() => $("target-text").classList.remove("flash"), 1200);
+  if (!(recorder && recorder.state === "recording")) toggleRecord();
+}
+
+window.VTApp = { speak, practiceSpeaking };
 
 init();

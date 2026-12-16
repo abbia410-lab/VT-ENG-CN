@@ -284,6 +284,88 @@
   .gem-voice-wrap { display: inline-flex; align-items: center; gap: 6px; }
   .gem-voice-wrap select { min-width: 110px; padding: 4px 8px; font-size: .78rem; }
   .gem-note { font-size: .73rem; color: #9a3412; line-height: 1.45; }
+
+  /* ---- multimodal practice studio ---- */
+  .practice-studio h2 { font-size: 1.15rem; color: #7f1d1d; margin-bottom: 4px; }
+  .practice-studio .hint { font-size: .84rem; color: #92400e; margin-bottom: 12px; }
+  .replay.alt { background: #fff; border: 2px solid #f59e0b; margin-left: 6px; }
+  .replay.alt:hover { background: #fef3c7; }
+  .pr-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .pr-tab {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: #fff; border: 2px solid #fde68a; border-radius: 14px; padding: 8px 4px;
+    cursor: pointer; color: #7f1d1d; font-family: inherit; transition: all .15s;
+  }
+  .pr-tab:hover { border-color: #f59e0b; }
+  .pr-tab.on { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .pr-tab-ic { font-size: 1.4rem; line-height: 1; }
+  .pr-tab b { font-size: 1.05rem; }
+  .pr-tab small { font-size: .68rem; opacity: .85; }
+  .pr-mode-hint { font-size: .8rem; color: #92400e; margin: 10px 0 8px; min-height: 1em; }
+  .pr-body { background: #fff; border: 2px solid #fbbf24; border-radius: 16px; padding: 16px; text-align: center; position: relative; }
+  .pr-topic { position: absolute; top: 10px; left: 12px; font-size: .72rem; color: #b45309; background: #fef3c7; border-radius: 999px; padding: 2px 8px; }
+  .pr-prompt { margin: 6px 0 10px; }
+  .pr-big-ear { font-size: 3rem; line-height: 1.2; }
+  .pr-q { font-size: .9rem; color: #7f1d1d; font-weight: 600; margin-top: 8px; }
+  .pr-q.small { font-size: .76rem; color: #9a3412; font-weight: 500; }
+  .pr-audio { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .pr-btn {
+    background: #fef3c7; border: 1.5px solid #fbbf24; color: #7f1d1d; border-radius: 999px;
+    padding: 7px 14px; font-size: .85rem; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .pr-btn:hover { background: #fde68a; }
+  .pr-btn.primary { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .pr-btn.primary:hover { background: #b91c1c; }
+  .pr-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  .pr-choice {
+    background: #fff; border: 2.5px solid #fde68a; border-radius: 16px; padding: 6px; cursor: pointer;
+    display: flex; flex-direction: column; gap: 4px; font-family: inherit; transition: transform .1s, border-color .15s;
+  }
+  .pr-choice:hover:not(:disabled) { border-color: #f59e0b; transform: translateY(-2px); }
+  .pr-choice:disabled { cursor: default; }
+  .pr-choice.right { border-color: #16a34a; box-shadow: 0 0 0 3px #bbf7d0; }
+  .pr-choice.wrong { border-color: #dc2626; opacity: .7; }
+  .pr-cap { font-size: .74rem; color: #78350f; }
+  .pr-illu { width: 100%; height: auto; display: block; border-radius: 12px; }
+  .pr-scene { max-width: 300px; margin: 6px auto 8px; }
+  .pr-scene.small { max-width: 220px; }
+  .pr-gloss { font-size: .9rem; color: #92400e; margin-top: 4px; }
+  .pr-gloss.big { font-size: 1.05rem; font-weight: 600; color: #7f1d1d; }
+  .pr-read, .pr-zh, .pr-hint { font-size: 1.9rem; color: #7f1d1d; font-weight: 700; line-height: 2.1; }
+  .pr-zh { font-size: 1.5rem; }
+  .pr-ch rt { font-size: .45em; color: #b45309; font-weight: 500; }
+  .pr-read rt { visibility: hidden; }
+  .pr-read.show-py rt { visibility: visible; }
+  .pr-ch.tap { cursor: pointer; border-radius: 6px; padding: 0 1px; }
+  .pr-ch.tap:hover { background: #fef3c7; }
+  .pr-hint { margin-top: 6px; transition: filter .2s; }
+  .pr-hint.blur { filter: blur(8px); cursor: pointer; user-select: none; }
+  .pr-reveal { margin-top: 12px; border-radius: 14px; padding: 10px 12px; }
+  .pr-reveal.ok { background: #f0fdf4; border: 1.5px solid #86efac; }
+  .pr-reveal.no { background: #fef2f2; border: 1.5px solid #fecaca; }
+  .pr-verdict { font-weight: 700; color: #7f1d1d; font-size: .95rem; }
+  .pr-type-row { display: flex; gap: 8px; margin-top: 12px; }
+  .pr-type-row input {
+    flex: 1; min-width: 0; border: 2px solid #fbbf24; border-radius: 12px; padding: 10px 12px;
+    font-size: 1rem; font-family: inherit; outline: none;
+  }
+  .pr-type-row input:focus { border-color: #dc2626; }
+  .pr-units { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+  .pr-unit { display: flex; flex-direction: column; align-items: center; min-width: 40px; border-radius: 10px; padding: 4px 6px; font-size: .8rem; }
+  .pr-unit b { font-size: 1rem; }
+  .pr-unit i { font-style: normal; font-size: .72rem; }
+  .pr-unit.ok { background: #dcfce7; color: #166534; }
+  .pr-unit.no { background: #fee2e2; color: #991b1b; }
+  .pr-type-score { font-size: .84rem; color: #92400e; margin-top: 8px; }
+  .pr-nav { margin-top: 14px; display: flex; justify-content: flex-end; }
+  .pr-stats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; font-size: .78rem; color: #92400e; }
+  .pr-stat { background: #fef3c7; border-radius: 999px; padding: 3px 10px; }
+  .pr-stat.on { background: #fde68a; }
+  textarea.flash { border-color: #16a34a; box-shadow: 0 0 0 4px #bbf7d0; }
+  @media (max-width: 520px) {
+    .pr-tabs { gap: 5px; }
+    .pr-read, .pr-hint { font-size: 1.5rem; }
+  }
 </style>
 </head>
 <body>
@@ -350,12 +432,24 @@
     <div id="pinyin"></div>
     <div id="usage-note" class="usage-note hidden"></div>
     <button class="replay" id="replay">▶ Replay</button>
+    <button class="replay alt" id="add-practice" type="button">🧩 加入聽說讀打練習</button>
   </div>
 
   <div class="examples">
     <p>TRY AN EXAMPLE</p>
     <div class="chips" id="chips"></div>
   </div>
+
+  <div class="divider"></div>
+
+  <section class="practice-studio" id="practice-studio" aria-label="Multimodal practice">
+    <h2>🧩 多模態練習 聽・說・讀・打</h2>
+    <p class="hint">同一句中文用四種方式練：圖片、聲音、文字、鍵盤。翻譯完的句子也可以按「加入聽說讀打練習」放進來。</p>
+    <div class="pr-tabs" id="pr-tabs" role="tablist"></div>
+    <p class="pr-mode-hint" id="pr-mode-hint"></p>
+    <div class="pr-body" id="pr-body"></div>
+    <div class="pr-stats" id="pr-stats" aria-label="答對／作答"></div>
+  </section>
 
   <div class="divider"></div>
 
@@ -398,6 +492,7 @@
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/full.js"></script>
 <script src="scoring.js"></script>
 <script src="gemini.js"></script>
+<script src="practice.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
