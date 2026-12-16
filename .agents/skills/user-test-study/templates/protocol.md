@@ -5,21 +5,25 @@
 
 ## 開場（照著念）
 
+開始前請受測者先填 `questionnaire.md` 的「練習前自評」。
+
 「謝謝你參加。我們測試的是這個網頁，不是測試你的中文程度，所以沒有對錯。請你邊操作邊說出你在想什麼，遇到困惑也請直接說。整個過程大約 20 分鐘，你隨時可以停止。」
 
 ## 任務 A：第一次練習
 
-請受測者依序輸入下列句子（主持人可依受測者母語選英文或越南文版本），聽示範後錄音一次，把分數記到 `records.csv`（attempt = 1）。
+請受測者依序輸入下列句子（依母語選英文或越南文版本），聽示範後錄音一次，把分數記到 `records.csv`（attempt = 1）。
 
-| # | English | Tiếng Việt | 目標中文（參考） |
-|---|---|---|---|
-| S1 | I would like a cup of hot tea. | Tôi muốn một tách trà nóng. | 我想要一杯熱茶。 |
-| S2 | Where is the train station? | Ga tàu ở đâu? | 火車站在哪裡？ |
-| S3 | How much is this? | Cái này bao nhiêu tiền? | 這個多少錢？ |
-| S4 | Nice to meet you. | Rất vui được gặp bạn. | 很高興認識你。 |
-| S5 | I am learning Chinese. | Tôi đang học tiếng Trung. | 我在學中文。 |
+為了讓每個人的目標句一致：**翻譯完成後，若「目標句」欄位和下表的中文不同，請主持人直接把下表的中文貼進目標句欄位**（網頁允許直接貼上中文），再開始錄音。
 
-句子可以換掉，但所有受測者要用同一組。翻譯結果可能和參考句不同，以系統實際產生的目標句為準，並把它記在 `records.csv`。
+| # | English | Tiếng Việt | 目標中文 | 測試重點 |
+|---|---|---|---|---|
+| S1 | Hello, nice to meet you. | Xin chào, rất vui được gặp bạn. | 你好，很高興認識你。 | 三聲連讀變調（你好）、一聲與三聲 |
+| S2 | Where is the train station? | Ga tàu ở đâu? | 火車站在哪裡？ | 捲舌音 ch／zh、疑問句 |
+| S3 | This is not expensive. | Cái này không đắt. | 這個不貴。 | 「不」的變調（不貴 bú guì）、四聲 |
+| S4 | I would like a cup of hot tea. | Tôi muốn một tách trà nóng. | 我想要一杯熱茶。 | 「一」的變調、二聲與一聲 |
+| S5 | My older sister is studying Chinese at school. | Chị gái tôi đang học tiếng Trung ở trường. | 我姊姊在學校學中文。 | 較長句的流暢度、輕聲（姊姊）、x／s |
+
+S1 到 S4 是短句，主要看聲調；S5 是長句，主要看流暢度與停頓。注意：系統比對的是 Whisper 辨識出的拼音，變調（例如「你好」念成 ní hǎo）可能被判成聲調錯誤，請在觀察筆記記下這種情況，報告可以用來討論評分的限制。
 
 ## 任務 B：依回饋重練
 
@@ -36,7 +40,7 @@
 
 ## 問卷與訪談
 
-填寫 `questionnaire.md`，然後問：
+填寫 `questionnaire.md` 的 A、B、C、D 部分（C 是練習後自評），然後問：
 1. 哪一個功能最有幫助？為什麼？
 2. 哪裡讓你困惑或不信任？
 3. 你覺得分數和你自己的感覺一樣嗎？

@@ -21,11 +21,11 @@ description: Plan, run and analyse a small user test of VT-ENG-CN (tasks, consen
 依照 `templates/protocol.md`：
 
 1. 說明與同意（2 分鐘）
-2. 背景問卷：母語、學中文多久、自評程度（2 分鐘）
-3. 任務 A：輸入指定的 5 句英文或越南文，聽示範後錄音，**第一次嘗試**的分數全部記錄
+2. 背景資料與**練習前自評**（聲調、流暢度信心各一題，2 分鐘）
+3. 任務 A：輸入指定的 5 句英文或越南文（各句針對一種聲調難點，例如三聲變調、「一」「不」變調、捲舌音），聽示範後錄音，**第一次嘗試**的分數全部記錄。若翻譯和指定中文不同，把指定中文直接貼進目標句欄位，讓所有人比較的是同一句
 4. 任務 B：依系統回饋重練同樣 5 句，每句最多 2 次，記錄**最後一次**的分數
 5. 任務 C：自由輸入一句自己想說的話
-6. SUS 與自訂問卷（`templates/questionnaire.md`，5 分鐘）
+6. SUS、自訂問卷與**練習後自評**（`templates/questionnaire.md`，5 分鐘）
 7. 簡短訪談（5 分鐘）
 
 使用放聲思考法（think-aloud）：請受測者邊操作邊說出想法，觀察者記下卡住或困惑的地方。
@@ -33,14 +33,23 @@ description: Plan, run and analyse a small user test of VT-ENG-CN (tasks, consen
 ## 3. 紀錄
 
 - 分數逐句記在 `templates/records.csv`，一列代表一位受測者的一句、一次嘗試。
+- 問卷答案記在 `templates/responses.csv`，一列代表一位受測者。
 - 受測者一律用代號（P01、P02…），不記錄姓名、聯絡方式或原始錄音檔，除非受測者另外同意保存。
 - 觀察與訪談筆記依受測者分開存放，引述要保留原話。
 
 ## 4. 分析
 
+先執行腳本取得數字（只用 Python 標準函式庫）：
+
+```bash
+python3 .agents/skills/user-test-study/scripts/analyze.py records.csv responses.csv --out summary.md
+```
+
+它會輸出第一次和最後一次嘗試的各面向平均、同一人同一句的進步幅度、各句分數、SUS、問卷各題平均，以及練習前後的自評變化。空白欄位會略過，不會補值。
+
 **量化**
 - 各面向（content、tones、fluency、overall）第一次與最後一次的平均和標準差
-- 練習前後差異；人數少時只做描述統計，或用 Wilcoxon 符號等級檢定，不要過度宣稱顯著
+- 練習前後差異（分數，以及 PRE／POST 自評信心）；人數少時只做描述統計，或用 Wilcoxon 符號等級檢定，不要過度宣稱顯著
 - SUS 計分：奇數題 = 分數 − 1，偶數題 = 5 − 分數，總和 × 2.5，得到 0 到 100 分；常用參考值約 68 分為平均
 - 可以依母語分組比較，但每組人數要寫清楚
 

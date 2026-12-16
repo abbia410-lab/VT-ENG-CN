@@ -1,2 +1,1 @@
 participant,native_lang,zh_level,device,whisper_model,gemini_mode,task,sentence_id,target_text,asr_text,attempt,content,tones,fluency,overall,grade,rate,pauses,notes
-P01,vi,beginner,laptop-chrome,whisper-small,off,A,S1,我想要一杯熱茶。,,1,,,,,,,,
