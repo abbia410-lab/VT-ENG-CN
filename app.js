@@ -733,7 +733,7 @@ function init() {
   });
 }
 
-/* Hooks used by practice.js (multimodal 聽說讀打 studio). */
+/* Hooks used by practice.js (multimodal 聽說讀寫 studio). */
 function practiceSpeaking(zh) {
   $("target-text").value = zh;
   const sec = document.querySelector(".score-section");
