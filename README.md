@@ -38,7 +38,7 @@ leaves your device.
   - *打 Type*: type what you hear/see as hanzi or pinyin (tone marks, tone
     numbers or no tones); per-syllable right/wrong feedback
   - 14 built-in illustrated sentences; any translation can be added with
-    「加入聽說讀打練習」 (its picture is chosen from keywords)
+    「加入聽說讀打字練習」 (its picture is chosen from keywords)
 - **Practice feedback** — structured weak-dimension diagnosis (content / tones /
   fluency), clickable focus characters, and learner-tailored retry tips
 - **Optional Gemini API mode (`google/skills` · `gemini-api`)** — enter an

@@ -1,5 +1,5 @@
 /*
- * Multimodal practice studio: 聽 Listen · 說 Speak · 讀 Read · 打 Type.
+ * Multimodal practice studio: 聽 Listen · 說 Speak · 讀 Read · 打字 Type.
  *
  * Every card pairs Chinese text with an illustration (an inline SVG scene),
  * the learner's own language (English / Vietnamese), audio (TTS) and, for
@@ -340,7 +340,7 @@
     listen: { icon: "👂", zh: "聽", en: "Listen", hint: "聽中文語音，選出相符的圖片。" },
     speak: { icon: "🗣️", zh: "說", en: "Speak", hint: "看圖與母語提示，用中文說出來，交給 Whisper 評分。" },
     read: { icon: "📖", zh: "讀", en: "Read", hint: "讀漢字句子（點字看拼音、聽發音），選出相符的圖片。" },
-    type: { icon: "⌨️", zh: "打", en: "Type", hint: "看圖、聽音，打出漢字或拼音（聲調可加可不加）。" }
+    type: { icon: "⌨️", zh: "打字", en: "Type", hint: "看圖、聽音，打出漢字或拼音（聲調可加可不加）。" }
   };
 
   var state = {
