@@ -28,6 +28,17 @@ leaves your device.
   - *tones*: tone accuracy on correctly aligned syllables
   - *fluency*: speaking rate and long pauses
 
+- **Multimodal practice studio（聽・說・讀・打）** — every sentence is paired
+  with an illustrated scene card plus English/Vietnamese meaning:
+  - *聽 Listen*: hear the Mandarin (normal / slow) and pick the matching picture
+  - *說 Speak*: see the picture and native-language cue, say it in Mandarin,
+    and send it straight to the Whisper recorder + scorer
+  - *讀 Read*: read the hanzi (tap a character for its sound, toggle pinyin)
+    and pick the matching picture
+  - *打 Type*: type what you hear/see as hanzi or pinyin (tone marks, tone
+    numbers or no tones); per-syllable right/wrong feedback
+  - 14 built-in illustrated sentences; any translation can be added with
+    「加入聽說讀打練習」 (its picture is chosen from keywords)
 - **Practice feedback** — structured weak-dimension diagnosis (content / tones /
   fluency), clickable focus characters, and learner-tailored retry tips
 - **Optional Gemini API mode (`google/skills` · `gemini-api`)** — enter an
@@ -47,8 +58,10 @@ pronunciation assessment.
 - `index.html` — page layout, 4-stage pipeline indicator, optional Gemini settings panel, and styles
 - `app.js` — 4-stage orchestration: translation, pinyin/TTS, recording, in-browser Whisper, optional Gemini hooks
 - `gemini.js` — `@google/genai` client wrapper (`gemini-4-hydrogen` & `gemini-3.8-flash-tts`) + PCM-to-WAV helper
+- `practice.js` — 聽說讀打 practice studio: illustrated deck, SVG scene cards, typing checker, quiz UI
 - `scoring.js` — pinyin alignment, 3D scoring, Skill 04 & Gemini AI coaching report rendering
 - `.agents/skills/vt-eng-cn-coach/SKILL.md` — consolidated 4-stage skill specification
+- `tests/practice.test.js` — `node tests/practice.test.js`
 - `.agents/skills/` — agent skills for working on this repo:
   - `gemini-api` ([google/skills](https://github.com/google/skills)) — `@google/genai` usage for `gemini.js`
   - `webapp-testing` ([anthropics/skills](https://github.com/anthropics/skills)) — Playwright testing of the UI flow
