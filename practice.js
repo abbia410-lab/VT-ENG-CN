@@ -404,11 +404,17 @@
     }
   }
 
-  function record(ok) {
+  function record(ok, extra) {
     var s = state.stats[state.mode];
     s[1]++;
     if (ok) s[0]++;
     renderStats();
+    // 說 is logged by the speech scorer (with its real score), not here.
+    if (state.mode !== "speak" && global.ProgressLog && global.ProgressLog.add) {
+      global.ProgressLog.add(Object.assign({
+        kind: "practice", mode: state.mode, zh: state.card.zh, ok: !!ok
+      }, extra || {}));
+    }
   }
 
   function renderStats() {
@@ -556,7 +562,7 @@
     var res = checkTyping(state.card.zh, val, S() ? { simplify: S().simplify, syllables: S().syllables } : {});
     state.typeResult = res;
     if (res.mode !== "empty") {
-      if (!state.answered) record(res.correct);
+      if (!state.answered) record(res.correct, { typeScore: res.score, answer: val.trim() });
       state.answered = res.correct || state.answered;
       if (res.correct) say(state.card.zh);
     }
@@ -582,7 +588,8 @@
       state.picked = pick.dataset.pick;
       state.answered = true;
       var ok = state.picked === state.card.id;
-      record(ok);
+      var pickedCard = state.options.filter(function (c) { return c.id === state.picked; })[0];
+      record(ok, ok ? {} : { answer: pickedCard ? pickedCard.zh : "" });
       render();
       say(state.card.zh);
       return;

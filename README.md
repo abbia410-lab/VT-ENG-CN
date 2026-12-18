@@ -39,6 +39,14 @@ leaves your device.
     numbers or no tones); per-syllable right/wrong feedback
   - 14 built-in illustrated sentences; any translation can be added with
     「加入聽說讀打字練習」 (its picture is chosen from keywords)
+- **學習紀錄・等級分數 (learning record)** — every 聽/讀/打字 answer and every
+  speech score is saved on the device (localStorage):
+  - *等級分數*: practice accuracy and average speech score weighted 50/50 → A–E
+  - *經驗等級*: Lv.1–7 from XP (correct +10, wrong +2, speech +5–15)
+  - *歷程記錄*: newest-first history with time, mode, sentence and result
+  - *下載*: CSV (opens in Excel / Google Sheets) or an HTML report (prints to PDF)
+  - *傳送給老師*: phone share sheet with the report attached (LINE, mail…);
+    on desktop opens an e-mail to the teacher with the summary and downloads the CSV
 - **Practice feedback** — structured weak-dimension diagnosis (content / tones /
   fluency), clickable focus characters, and learner-tailored retry tips
 - **Optional Gemini API mode (`google/skills` · `gemini-api`)** — enter an
@@ -59,9 +67,11 @@ pronunciation assessment.
 - `app.js` — 4-stage orchestration: translation, pinyin/TTS, recording, in-browser Whisper, optional Gemini hooks
 - `gemini.js` — `@google/genai` client wrapper (`gemini-4-hydrogen` & `gemini-3.8-flash-tts`) + PCM-to-WAV helper
 - `practice.js` — 聽說讀打 practice studio: illustrated deck, SVG scene cards, typing checker, quiz UI
+- `progress.js` — learning record: history log, grade score & level, CSV/HTML download, send to teacher
 - `scoring.js` — pinyin alignment, 3D scoring, Skill 04 & Gemini AI coaching report rendering
 - `.agents/skills/vt-eng-cn-coach/SKILL.md` — consolidated 4-stage skill specification
 - `tests/practice.test.js` — `node tests/practice.test.js`
+- `tests/progress.test.js` — `node tests/progress.test.js`
 - `.agents/skills/` — agent skills for working on this repo:
   - `gemini-api` ([google/skills](https://github.com/google/skills)) — `@google/genai` usage for `gemini.js`
   - `webapp-testing` ([anthropics/skills](https://github.com/anthropics/skills)) — Playwright testing of the UI flow
