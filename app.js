@@ -575,6 +575,20 @@ async function runScoring() {
     }
 
     setPipelineStage(4, 4);
+    if (window.ProgressLog) {
+      const sc = target ? scoreData.scores || {} : {};
+      window.ProgressLog.add({
+        kind: "speech",
+        zh: target,
+        independent: !target,
+        score: target ? scoreData.overall : scoreData.fluency,
+        grade: scoreData.grade,
+        content: target ? sc.content : null,
+        tones: target ? sc.tones : null,
+        fluency: target ? sc.fluency : scoreData.fluency,
+        heard: asr.text
+      });
+    }
     if (!passed) {
       needsRetry = true;
       $("score-btn").textContent = "未達 80 分，請重新錄音或上傳新音檔";

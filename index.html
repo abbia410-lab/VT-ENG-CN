@@ -366,6 +366,51 @@
     .pr-tabs { gap: 5px; }
     .pr-read, .pr-hint { font-size: 1.5rem; }
   }
+  /* ---- learning record ---- */
+  .progress-log h2 { font-size: 1.15rem; color: #7f1d1d; margin-bottom: 4px; }
+  .progress-log .hint { font-size: .84rem; color: #92400e; margin-bottom: 12px; }
+  .pg-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .pg-tile { background: #fff; border: 2px solid #fde68a; border-radius: 14px; padding: 10px 6px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+  .pg-tile.main { border-color: #dc2626; }
+  .pg-tile small { font-size: .7rem; color: #92400e; }
+  .pg-tile b { font-size: 1.6rem; color: #7f1d1d; line-height: 1.1; }
+  .pg-tile span { font-size: .74rem; color: #78350f; }
+  .pg-grade { align-self: center; border-radius: 999px; padding: 1px 10px; font-weight: 700; background: #fef3c7; }
+  .pg-grade.g-A { background: #dcfce7; color: #166534; }
+  .pg-grade.g-B { background: #d9f99d; color: #3f6212; }
+  .pg-grade.g-C { background: #fef08a; color: #854d0e; }
+  .pg-grade.g-D { background: #fed7aa; color: #9a3412; }
+  .pg-grade.g-E { background: #fee2e2; color: #991b1b; }
+  .pg-bar { height: 6px; background: #fef3c7; border-radius: 999px; overflow: hidden; margin: 3px 8px 0; }
+  .pg-bar i { display: block; height: 100%; background: #f59e0b; }
+  .pg-tile .pg-xp { font-size: .66rem; color: #9a3412; }
+  .pg-modes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 10px 0 6px; font-size: .78rem; color: #92400e; }
+  .pg-history-head { font-size: .8rem; font-weight: 700; color: #92400e; margin: 12px 0 6px; }
+  .pg-history { list-style: none; background: #fff; border: 2px solid #fde68a; border-radius: 14px; max-height: 320px; overflow-y: auto; }
+  .pg-item { display: grid; grid-template-columns: 8em 7.6em 1fr; gap: 2px 8px; padding: 7px 10px; border-bottom: 1px solid #fef3c7; font-size: .8rem; border-left: 4px solid #fca5a5; }
+  .pg-item.ok { border-left-color: #86efac; }
+  .pg-item.new { animation: pgnew 1.5s ease-out; }
+  @keyframes pgnew { from { background: #fef9c3; } to { background: #fff; } }
+  .pg-when { color: #9a3412; font-size: .72rem; }
+  .pg-mode { color: #b45309; font-weight: 600; }
+  .pg-zh { color: #7f1d1d; font-weight: 600; }
+  .pg-res { grid-column: 2 / 4; color: #78350f; font-size: .75rem; }
+  .pg-empty { padding: 14px; font-size: .82rem; color: #92400e; text-align: center; }
+  .pg-more { margin-top: 6px; background: none; border: none; color: #b45309; font-size: .8rem; cursor: pointer; text-decoration: underline; font-family: inherit; }
+  .pg-profile { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .pg-profile label { display: flex; flex-direction: column; gap: 4px; font-size: .76rem; font-weight: 600; color: #92400e; }
+  .pg-profile input { border: 2px solid #fbbf24; border-radius: 10px; padding: 8px 10px; font-size: .88rem; font-family: inherit; outline: none; }
+  .pg-profile input:focus { border-color: #dc2626; }
+  .pg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pg-actions .pr-btn { flex: 1 1 auto; }
+  .pg-actions .pg-clear { flex: 0 0 auto; background: #fff; color: #9a3412; }
+  #pg-msg { min-height: 18px; font-size: .8rem; color: #166534; margin-top: 8px; }
+  @media (max-width: 520px) {
+    .pg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pg-profile { grid-template-columns: 1fr; }
+    .pg-item { grid-template-columns: 1fr 1fr; }
+    .pg-zh, .pg-res { grid-column: 1 / 3; }
+  }
 </style>
 </head>
 <body>
@@ -487,11 +532,36 @@
       目標句留空時只提供正體轉錄、語速、停頓與流暢度，不評內容與聲調。
     </p>
   </section>
+  <div class="divider"></div>
+
+  <section class="progress-log" id="progress-log" aria-label="Learning record">
+    <h2>📊 我的學習紀錄・等級分數</h2>
+    <p class="hint">每次做聽、讀、打字題目或完成語音評分都會自動記錄在這台裝置上。可以下載紀錄，或一鍵傳送給老師。</p>
+    <div class="pg-tiles" id="pg-tiles"></div>
+    <div class="pg-modes" id="pg-modes"></div>
+    <div class="pg-history-head">🕘 歷程記錄（最新在上）</div>
+    <ul class="pg-history" id="pg-history"></ul>
+    <button type="button" class="pg-more" id="pg-more" data-pg="more" hidden></button>
+    <div class="pg-profile">
+      <label>學生姓名 Name<input id="pg-name" type="text" placeholder="例：阮氏蘭" autocomplete="name"></label>
+      <label>老師 Email<input id="pg-teacher" type="email" placeholder="teacher@school.edu.tw" autocomplete="off"></label>
+    </div>
+    <div class="pg-actions">
+      <button type="button" class="pr-btn primary" data-pg="send">📤 傳送給老師</button>
+      <button type="button" class="pr-btn" data-pg="csv">⬇️ 下載 CSV</button>
+      <button type="button" class="pr-btn" data-pg="html">📄 下載報告</button>
+      <button type="button" class="pr-btn" data-pg="copy">📋 複製摘要</button>
+      <button type="button" class="pr-btn pg-clear" data-pg="clear">🗑️ 清除紀錄</button>
+    </div>
+    <div id="pg-msg" role="status"></div>
+    <p class="disclaimer">等級分數＝聽讀打字正確率與語音評分平均各占一半（A ≥ 90、B ≥ 80、C ≥ 70、D ≥ 60）。經驗等級依練習量累積 XP：答對 +10、答錯 +2、每次語音評分 +5～15。紀錄只存在這個瀏覽器，換裝置或清除瀏覽資料會不見，請記得下載。</p>
+  </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/full.js"></script>
 <script src="scoring.js"></script>
 <script src="gemini.js"></script>
+<script src="progress.js"></script>
 <script src="practice.js"></script>
 <script type="module" src="app.js"></script>
 </body>
