@@ -22,7 +22,7 @@ leaves your device.
   via MyMemory with Google fallback
 - **Pinyin** — tone-marked pinyin via `pinyin-pro`
 - **TTS** — the browser's Mandarin speech voices
-- **Speech scoring** — Whisper (`whisper-small` by default) runs locally with
+- **Speech scoring** — Whisper runs locally with WebGPU acceleration when available (`whisper-small`; falls back to the CPU/WASM backend with `whisper-base` by default), via
   [transformers.js](https://github.com/huggingface/transformers.js):
   - *content*: syllable-level (pinyin base) accuracy
   - *tones*: tone accuracy on correctly aligned syllables
