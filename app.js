@@ -427,6 +427,7 @@ async function toggleRecord() {
   };
 
   recorder.start();
+  preloadModel();
   $("record-btn").classList.add("recording");
   $("record-btn").textContent = "■ 停止 (0:00)";
   recSeconds = 0;
@@ -458,20 +459,78 @@ async function decodeAudio(file) {
 /* ------------------------------------------------------------------ */
 /* In-browser Whisper                                                  */
 /* ------------------------------------------------------------------ */
-async function getPipe(modelId, onProgress) {
-  if (!tf) {
-    setScoreStatus("載入語音辨識引擎…");
-    tf = await import(CDN);
+/* WebGPU runs Whisper on the graphics card, several times faster than the
+   CPU (WASM) backend. It is used when the browser offers it; any failure
+   falls back to WASM for the rest of the session. */
+let gpuState = null; // null = unknown, true = usable, false = unavailable/broken
+async function hasWebGPU() {
+  if (gpuState !== null) return gpuState;
+  try {
+    gpuState = !!(navigator.gpu && (await navigator.gpu.requestAdapter()));
+  } catch (e) {
+    gpuState = false;
   }
-  if (pipes[modelId]) return pipes[modelId];
+  return gpuState;
+}
 
-  const pipe = await tf.pipeline("automatic-speech-recognition", modelId, {
-    dtype: "q8",
-    device: "wasm",
-    progress_callback: onProgress
-  });
-  pipes[modelId] = pipe;
-  return pipe;
+const WEBGPU_DTYPE = { encoder_model: "fp32", decoder_model_merged: "q4" };
+
+async function loadEngine() {
+  if (!tf) tf = await import(CDN);
+  return tf;
+}
+
+// Returns a promise for the pipeline; concurrent callers share one load.
+function getPipe(modelId, onProgress) {
+  const key = modelId;
+  if (onProgress) progressListener = onProgress;
+  if (pipes[key]) return pipes[key];
+  const load = (async () => {
+    await loadEngine();
+    if (await hasWebGPU()) {
+      try {
+        const gpuPipe = await tf.pipeline("automatic-speech-recognition", modelId, {
+          dtype: WEBGPU_DTYPE,
+          device: "webgpu",
+          progress_callback: (p) => progressListener(p)
+        });
+        gpuPipe._device = "webgpu";
+        return gpuPipe;
+      } catch (e) {
+        console.warn("[Whisper] WebGPU 載入失敗，改用 CPU：", e);
+        gpuState = false;
+      }
+    }
+    const cpuPipe = await tf.pipeline("automatic-speech-recognition", modelId, {
+      dtype: "q8",
+      device: "wasm",
+      progress_callback: (p) => progressListener(p)
+    });
+    cpuPipe._device = "wasm";
+    return cpuPipe;
+  })();
+  pipes[key] = load;
+  load.catch(() => { delete pipes[key]; });
+  return load;
+}
+
+// Progress goes to whoever is waiting now: quiet while preloading in the
+// background, the status line once the learner presses Score.
+let progressListener = () => {};
+
+// Start downloading/compiling the model while the learner records, so it is
+// ready (or nearly) by the time they press Score.
+function preloadModel() {
+  const id = $("model").value;
+  if (pipes[id]) return;
+  progressListener = (p) => {
+    if (p && p.status === "progress" && p.total && !busy) {
+      setScoreStatus("背景預先載入模型… " + Math.round((p.loaded / p.total) * 100) + "%");
+    }
+  };
+  getPipe(id).then(() => {
+    if (!busy && /背景預先載入/.test($("score-status").textContent)) setScoreStatus("模型已就緒，錄完音即可評分。");
+  }).catch(() => {});
 }
 
 function modelProgress(p) {
@@ -485,14 +544,17 @@ function modelProgress(p) {
   }
 }
 
-async function transcribe(pipe, audioData) {
+async function transcribe(pipe, audioData, duration) {
   const opts = {
     language: "zh",
     task: "transcribe",
-    return_timestamps: "word",
-    chunk_length_s: 30,
-    stride_length_s: 5
+    return_timestamps: "word"
   };
+  // Chunking only helps audio longer than one 30-second window.
+  if (duration > 28) {
+    opts.chunk_length_s = 30;
+    opts.stride_length_s = 5;
+  }
   try {
     const out = await pipe(audioData, opts);
     return { text: (out.text || "").trim(), chunks: out.chunks || [] };
@@ -527,9 +589,22 @@ async function runScoring() {
       throw new Error("音檔超過 180 秒，請切成短句再評分。");
     }
 
-    const pipe = await getPipe($("model").value, modelProgress);
-    setScoreStatus("Whisper 辨識中…（在你的瀏覽器內執行，第一次會比較慢）");
-    const asr = await transcribe(pipe, decoded.data);
+    const modelId = $("model").value;
+    if (!pipes[modelId]) setScoreStatus("載入語音辨識引擎…");
+    let pipe = await getPipe(modelId, modelProgress);
+    setScoreStatus("Whisper 辨識中…（" + (pipe._device === "webgpu" ? "顯示卡加速" : "CPU 運算，第一次會比較慢") + "）");
+    let asr;
+    try {
+      asr = await transcribe(pipe, decoded.data, decoded.duration);
+    } catch (e) {
+      if (pipe._device !== "webgpu") throw e;
+      console.warn("[Whisper] WebGPU 辨識失敗，改用 CPU：", e);
+      gpuState = false;
+      delete pipes[modelId];
+      setScoreStatus("顯示卡加速失敗，改用 CPU 重新辨識…");
+      pipe = await getPipe(modelId, modelProgress);
+      asr = await transcribe(pipe, decoded.data, decoded.duration);
+    }
 
     if (!/[\u4e00-\u9fff]/.test(asr.text)) {
       throw new Error("沒有辨識到中文語音，請確認音檔內容或重新錄音。");
@@ -730,9 +805,16 @@ function init() {
     if (file) {
       setAudio(file);
       e.target.value = "";
+      preloadModel();
     }
   });
   $("record-btn").addEventListener("click", toggleRecord);
+  // Without a graphics card (WebGPU), whisper-small is slow on the CPU, so
+  // start from the lighter whisper-base; the learner can still pick another.
+  hasWebGPU().then((ok) => {
+    const sel = $("model");
+    if (!ok && sel && sel.value === "Xenova/whisper-small") sel.value = "Xenova/whisper-base";
+  });
   $("score-btn").addEventListener("click", runScoring);
   $("report").addEventListener("click", (e) => {
     const focusBtn = e.target.closest(".ps-focus-chip");
